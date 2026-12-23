@@ -62,6 +62,17 @@ def smoothp(pts, n=10):  # Catmull-Rom
             o.append(tuple(0.5 * (2*b[k] + (c[k]-a[k])*t + (2*a[k]-5*b[k]+4*c[k]-d[k])*t*t + (3*b[k]-a[k]-3*c[k]+d[k])*t**3) for k in (0, 1)))
     return o + [pts[-1]]
 
+def detail(m, b, scale, strength, dist, stretch=(1, 1, 1), dark=.0, dscale=3):
+    t = m.node_tree; tc = t.nodes.new('ShaderNodeTexCoord'); mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch
+    t.links.new(tc.outputs['Object'], mp.inputs[0])
+    nz = t.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 6; t.links.new(mp.outputs[0], nz.inputs['Vector'])
+    bu = t.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = strength; bu.inputs['Distance'].default_value = dist
+    t.links.new(nz.outputs[0], bu.inputs['Height']); t.links.new(bu.outputs[0], b.inputs['Normal'])
+    if dark:
+        n2 = t.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = dscale; n2.inputs['Detail'].default_value = 3; t.links.new(mp.outputs[0], n2.inputs['Vector'])
+        mr = t.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .35; mr.inputs['From Max'].default_value = .65; mr.inputs['To Min'].default_value = 1 - dark; t.links.new(n2.outputs[0], mr.inputs[0])
+        old = b.inputs['Base Color'].links[0].from_socket; hs = t.nodes.new('ShaderNodeHueSaturation')
+        t.links.new(old, hs.inputs['Color']); t.links.new(mr.outputs[0], hs.inputs['Value']); t.links.new(hs.outputs[0], b.inputs['Base Color'])
 root = bpy.data.objects.new('root', None); S.collection.objects.link(root)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(cam); S.camera = cam
 def look(pos, target, lens):
@@ -70,19 +81,20 @@ ease = lambda t: t * t * (3 - 2 * t)
 mix = lambda a, b, t: a + (b - a) * t
 
 def kernel():
-    v, f, n, k = [], [], 14, 16
+    v, f, n, k = [], [], 16, 24
     for j in range(n + 1):
         th = math.pi * j / n
         for i in range(k):
-            a = 2 * math.pi * i / k; r = math.sin(th) ** 0.8
+            a = 2 * math.pi * i / k; r = math.sin(th) ** 0.72 * (1 - .1 * math.cos(th))
             y, z = r * math.cos(a) * .5, r * math.sin(a) * .46
-            if z > 0: z -= 0.2 * math.exp(-(y / .1) ** 2) * r  # șanțul bobului
+            if z > 0: z -= 0.34 * math.exp(-(y / .085) ** 2) * r  # șanțul bobului
             v.append((-math.cos(th) * 1.08, y, z))
     for j in range(n):
         for i in range(k): f.append((j*k+i, j*k+(i+1)%k, (j+1)*k+(i+1)%k, (j+1)*k+i))
     return v, f
 
 if kind == 'cereale':
+    S.view_settings.exposure = .3
     area((3, -3, 4), 420, 2, (1, .86, .68)); area((-4, 1.5, 2.5), 260, 1.5, (1, .75, .5)); area((0, -5, .5), 40, 4, (.8, .9, 1))
     bpy.ops.import_scene.gltf(filepath=A + '/bucket/b.gltf')
     ob = [o for o in bpy.context.selected_objects if o.type == 'MESH']
@@ -95,20 +107,20 @@ if kind == 'cereale':
     fit = Matrix.Scale(s, 4) @ Matrix.Translation((-c.x, -c.y, -lo.z))
     for o in ob: mw = fit @ o.matrix_world; o.parent = root; o.matrix_local = mw
     H = (hi.z - lo.z) * s; rim = float(os.environ.get('RIMF', '.585')) * H; R = float(os.environ.get('RAD', '.86'))
-    km, kb = mat('bob', Roughness=.42, Subsurface_Weight=.12, Subsurface_Scale=.03)
-    kb.inputs['Subsurface Radius'].default_value = (1, .5, .2)
-    vary(km, kb, [(.3, .12, .03, 1), (.5, .24, .065, 1), (.62, .34, .11, 1), (.4, .17, .045, 1)])
+    km, kb = mat('bob', Roughness=.5, Specular_IOR_Level=.35)
+    vary(km, kb, [(.27, .115, .032, 1), (.45, .23, .075, 1), (.62, .38, .155, 1), (.37, .17, .05, 1), (.54, .3, .11, 1)])
+    detail(km, kb, 5, .16, .06, (.5, 3, 3), .28, 1.2)
     me = mesh('bob', *kernel(), km)
     top = lambda r: rim + .3 * R * (1 - (r / R) ** 2) - .08
-    fm, _ = mat('umplere', Base_Color=(.3, .15, .05, 1), Roughness=.9)
+    fm, _ = mat('umplere', Base_Color=(.1, .045, .014, 1), Roughness=1)
     prof = [(R * .93, rim - .3)] + [(R * (1 - i / 12) + 1e-4, top(R * (1 - i / 12)) - .05) for i in range(13)]
     link(mesh('umplere', *lathe(prof, 48), fm), root)
-    for layer in range(3):
-        for i in range(2900):
+    for layer in range(4):
+        for i in range(5200):
             r = R * math.sqrt(random.random()) * .985; a = random.random() * 6.283
-            sc = .054 * random.uniform(.85, 1.12)
-            M = Matrix.Translation((r*math.cos(a), r*math.sin(a), top(r) - .035 + layer * .03 + random.uniform(-.012, .012)))
-            M = M @ Euler((random.random()*6.28, random.gauss(0, .3), random.random()*6.28)).to_matrix().to_4x4() @ Matrix.Scale(sc, 4)
+            sc = .0285 * random.uniform(.85, 1.12)
+            M = Matrix.Translation((r*math.cos(a), r*math.sin(a), top(r) - .035 + layer * .014 + random.uniform(-.008, .008)))
+            M = M @ Euler((random.random()*6.28, random.gauss(0, .38), random.random()*6.28)).to_matrix().to_4x4() @ Matrix.Scale(sc, 4)
             link(me, root, M)
     def pose(t):
         e = ease(t); root.rotation_euler = (0, 0, mix(-.9, 1.3, t))
@@ -116,41 +128,49 @@ if kind == 'cereale':
         look((0, -d * math.cos(ang), H * .5 + d * math.sin(ang)), (0, 0, mix(rim, H * .5, e)), 58)
 
 if kind == 'nutret':
+    S.view_settings.exposure = .4
     area((3.5, -3, 4), 520, 2, (1, .87, .7)); area((-4, 2, 3), 340, 1.5, (1, .78, .5)); area((-1, -5, 0), 60, 4, (.85, .92, 1))
     R, L = 1.25, 2.1  # axa balotului pe X
-    cm, _ = mat('miez', Base_Color=(.2, .12, .035, 1), Roughness=1)
-    v, f = lathe([(1e-3, -L/2+.03), (R-.05, -L/2+.03), (R-.05, L/2-.03), (1e-3, L/2-.03)], 64)
+    cm, _ = mat('miez', Base_Color=(.06, .035, .01, 1), Roughness=1)
+    v, f = lathe([(1e-3, -L/2+.07), (R-.09, -L/2+.07), (R-.09, L/2-.07), (1e-3, L/2-.07)], 64)
     link(mesh('miez', [(z, x, y) for x, y, z in v], f, cm, False), root)
-    protos = []
-    for p in range(10):
-        m, b = mat(f'pai{p}', Roughness=.55)
-        if p < 8: vary(m, b, [(.4, .26, .08, 1), (.68, .49, .19, 1), (.8, .64, .3, 1), (.5, .33, .11, 1)])
-        else: vary(m, b, [(.26, .27, .08, 1), (.45, .4, .14, 1)])
-        ln, cv = 1.0, random.uniform(-.16, .16); n = 9; vs, fs = [], []
-        for j in range(n + 1):
-            u = j / n - .5; cx, cy = u * ln, cv * (u * u * 4 - .5) * .5; w = .0085
-            for q in range(5):
-                a = 6.283 * q / 5; vs.append((cx, cy + math.cos(a) * w, math.sin(a) * w * .6))
-        for j in range(n):
-            for q in range(5): fs.append((j*5+q, j*5+(q+1)%5, (j+1)*5+(q+1)%5, (j+1)*5+q))
-        protos.append(mesh(f'pai{p}', vs, fs, m))
-    def straw(pos, tan, nor, ln, w=1):
-        tan = tan.normalized(); nor = (nor - tan * nor.dot(tan)).normalized(); bi = nor.cross(tan)
-        M = Matrix((tan, bi, nor)).transposed().to_4x4(); M.translation = pos
-        link(random.choice(protos), root, M @ Matrix.Diagonal((ln, w, w, 1)))
-    for i in range(17000):  # mantaua
-        a = random.random() * 6.283; r = R + random.gauss(-.01, .022); x = random.uniform(-L/2, L/2)
-        n = Vector((0, math.cos(a), math.sin(a))); t = Vector((random.gauss(0, .3), -math.sin(a), math.cos(a))) + n * random.gauss(0, .09)
-        straw(Vector((x, 0, 0)) + n * r, t, n, random.uniform(.22, .6), random.uniform(.7, 1.3))
-    for side in (-1, 1):  # capetele, rulate în spirală
-        for i in range(8500):
-            r = R * math.sqrt(random.random()); a = random.random() * 6.283
-            ring = .035 * math.sin(r * 38 + a) ; n = Vector((side, 0, 0))
-            t = Vector((side * random.gauss(0, .1), -math.sin(a) + random.gauss(0, .22), math.cos(a) + random.gauss(0, .22)))
-            straw(Vector((side * (L/2 + ring + random.gauss(0, .015)), r*math.cos(a), r*math.sin(a))), t, n, random.uniform(.12, .2 + .3 * r), random.uniform(.7, 1.3))
-    for i in range(700):  # paie răzlețe
-        a = random.random() * 6.283; n = Vector((0, math.cos(a), math.sin(a)))
-        straw(Vector((random.uniform(-L/2, L/2), 0, 0)) + n * (R + .03), Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))) + n * .5, n, random.uniform(.1, .28))
+    hm, hb = mat('pai', Roughness=.48, Specular_IOR_Level=.4)
+    t_ = hm.node_tree; gi = t_.nodes.new('ShaderNodeNewGeometry'); rp = t_.nodes.new('ShaderNodeValToRGB'); e_ = rp.color_ramp.elements
+    cols = [(.12, .07, .02), (.34, .2, .058), (.5, .33, .11), (.27, .2, .06), (.62, .46, .2), (.4, .25, .075), (.2, .19, .055), (.72, .58, .32)]
+    e_[0].color = (*cols[0], 1); e_[1].color = (*cols[-1], 1)
+    for i, c_ in enumerate(cols[1:-1]): e_.new((i + 1) / 7).color = (*c_, 1)
+    t_.links.new(gi.outputs['Random Per Island'], rp.inputs[0]); t_.links.new(rp.outputs[0], hb.inputs['Base Color'])
+    detail(hm, hb, 40, .3, .01, (.15, 1, 1), .35, 5)
+    import numpy as np
+    g = np.random.default_rng(5)
+    lump = lambda x, a: .022*np.sin(3*a + x*2) + .016*np.sin(7*a - 4*x) + .014*np.sin(x*11 + 2*a)
+    def straws(N, where):  # fiecare pai urmează curbura balotului, ușor deviat, turtit și îndoit
+        J = 9; u = np.linspace(-.5, .5, J)[None, :]
+        if where == 'manta':
+            ln = g.uniform(.25, .95, N)[:, None]; a0 = g.random(N)[:, None] * 6.28318; x0 = g.uniform(-L/2, L/2, N)[:, None]
+            tilt = g.normal(0, .2, N)[:, None]; bow = g.normal(0, .035, N)[:, None]; lift = np.abs(g.normal(0, .035, N))[:, None] * (g.random(N) < .3)[:, None]
+            x = x0 + u*ln*np.sin(tilt) + bow*(4*u*u - 1); a = a0 + u*ln*np.cos(tilt)/R
+            r = R + lump(x, a) - np.maximum(0, np.abs(x)/(L/2) - .9)*.5 + g.normal(-.022, .02, N)[:, None] + lift*(u + .5)**2
+            P = np.stack([x, r*np.cos(a), r*np.sin(a)], -1); nor = np.stack([0*a, np.cos(a), np.sin(a)], -1)
+        else:
+            sd = np.where(g.random(N) < .5, -1., 1.)[:, None]; r0 = R*.985*np.sqrt(g.random(N))[:, None]; a0 = g.random(N)[:, None]*6.28318
+            ln = g.uniform(.12, .2 + .5*r0[:, 0])[:, None]; tilt = g.normal(0, .2, N)[:, None]; bow = g.normal(0, .02, N)[:, None]
+            r = np.abs(r0 + u*ln*np.sin(tilt) + bow*(4*u*u - 1)) + .015; a = a0 + u*ln*np.cos(tilt)/np.maximum(r0, .14)
+            h = .032*np.sin(r*30 + a) + .02*np.sin(5*a + r*4) - np.maximum(0, r/R - .9)*.5 + g.normal(-.02, .016, N)[:, None] + (np.abs(g.normal(0, .035, N))*(g.random(N) < .25))[:, None]*(u + .5)**2
+            P = np.stack([sd*(L/2 + h), r*np.cos(a), r*np.sin(a)], -1); nor = np.stack([sd + 0*a, 0*a, 0*a], -1)
+        T = np.gradient(P, axis=1); T /= np.linalg.norm(T, axis=-1, keepdims=True) + 1e-9
+        B = np.cross(nor, T); B /= np.linalg.norm(B, axis=-1, keepdims=True) + 1e-9; nor = np.cross(T, B)
+        w = g.choice([.0024, .0032, .004, .0056], N, p=[.3, .35, .25, .1])[:, None, None]; tw = (g.random(N)[:, None]*3.14 + u*2)[..., None]
+        s1, s2 = np.cos(tw)*B + np.sin(tw)*nor, np.cos(tw)*nor - np.sin(tw)*B
+        ring = np.stack([P + w*s1, P + w*.4*s2, P - w*s1, P - w*.4*s2], 2)  # N,J,4,3
+        base = (np.arange(N)*J*4)[:, None, None]; j = np.arange(J-1)[None, :, None]*4; q = np.arange(4)[None, None, :]; q2 = (q + 1) % 4
+        return ring.reshape(-1, 3), np.stack(np.broadcast_arrays(base+j+q, base+j+q2, base+j+4+q2, base+j+4+q), -1).reshape(-1, 4)
+    for where, N in (('manta', 92000), ('capete', 78000)):
+        v, f = straws(N, where); me = bpy.data.meshes.new(where)
+        me.vertices.add(len(v)); me.vertices.foreach_set('co', v.astype('f4').ravel())
+        me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.astype('i4').ravel())
+        me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 4, dtype='i4')); me.polygons.foreach_set('use_smooth', np.ones(len(f), bool))
+        me.materials.append(hm); me.update(calc_edges=True); link(me, root)
     def pose(t):
         root.rotation_euler = (mix(0, 1.1, t), 0, mix(-.95, .55, ease(t)))
         look((0, -7.6, mix(1.2, 2.3, t)), (0, 0, 0), 62)
@@ -162,12 +182,12 @@ if kind == 'lapte':
     ml = nt.nodes.new('ShaderNodeMath'); ml.operation = 'MULTIPLY_ADD'; ml.inputs[1].default_value = -.35; ml.inputs[2].default_value = .35
     nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(lp.outputs['Is Transmission Ray'], mx.inputs[1])
     nt.links.new(mx.outputs[0], ml.inputs[0]); nt.links.new(ml.outputs[0], bg.inputs[1])
-    area((3.2, -2, 3.5), 300, 1.6, (1, .95, .88)); area((-3.4, 1.8, 2.4), 420, 1.2, (1, .82, .6)); area((-2.5, -4, .6), 60, 2.5, (.85, .93, 1)); area((0, 4, 1), 120, 3, (.9, 1, .92))
+    area((3.2, -2, 3.5), 300, 1.6, (1, .95, .88)); area((-3.4, 1.8, 2.4), 420, 1.2, (1, .82, .6)); area((-1.5, -5, 1.2), 330, 3.2, (1, .95, .87)); area((0, 4, 1), 120, 3, (.9, 1, .92))
     outer = smoothp([(.02, 0), (.55, .0), (.64, .05), (.66, .16), (.66, 1.0), (.655, 1.55), (.6, 1.85), (.43, 2.2), (.315, 2.5), (.29, 2.75), (.3, 2.86), (.355, 2.9), (.365, 2.97), (.33, 3.02)])
     inner = smoothp([(.29, 3.02), (.262, 2.9), (.25, 2.75), (.272, 2.5), (.385, 2.2), (.555, 1.85), (.61, 1.55), (.615, 1.0), (.612, .2), (.56, .11), (.02, .09)])
     gm, _ = mat('sticla', Base_Color=(.975, 1, .985, 1), Roughness=.015, IOR=1.5, Transmission_Weight=1)
     link(mesh('sticla', *lathe([(1e-4, 0)] + outer + inner + [(1e-4, .09)]), gm), root)
-    mm, mb = mat('lapte', Base_Color=(.93, .9, .83, 1), Roughness=.22, IOR=1.35, Subsurface_Weight=.6, Subsurface_Scale=.12)
+    mm, mb = mat('lapte', Base_Color=(.97, .95, .9, 1), Roughness=.2, IOR=1.35, Subsurface_Weight=.6, Subsurface_Scale=.12)
     mb.inputs['Subsurface Radius'].default_value = (1, .75, .5)
     ins = sorted([(r, z) for r, z in inner if z >= .09], key=lambda p: p[1])
     def rad(z):
@@ -175,7 +195,6 @@ if kind == 'lapte':
             if a[1] <= z <= b[1]: return mix(a[0], b[0], (z - a[1]) / max(1e-6, b[1] - a[1]))
         return ins[-1][0]
     milk = [None]
-    dm = mesh('strop', *(lambda v, f: ([(x*.5, y*.5, z*.5) for x, y, z in v], f))(*lathe([(math.sin(math.pi*i/24) + 1e-4, -math.cos(math.pi*i/24)) for i in range(25)], 48)), mm)
     def pose(t):
         lvl = mix(.2, 2.5, ease(min(1, t / .9))); tilt = mix(.13, -.09, ease(t)); k = math.tan(tilt)
         for o in milk:
@@ -196,8 +215,18 @@ if kind == 'lapte':
         neck = Vector((math.sin(tilt) * 2.9, 0, math.cos(tilt) * 2.9 - 1.5))  # șuvoi vertical, prin gâtul sticlei
         low = -1.5 + (lvl + neck.x * k) * math.cos(tilt) - .06; high = 3.2 if t < .84 else mix(3.2, low, min(1, (t - .84) / .1))
         if high > low + .05:
-            pr = [(max(1e-4, (.05 + .022 * u ** 2 + .006 * math.sin(u * 19 + t * 40)) * min(1, (1 - u) * 30 + .02) + .06 * math.exp(-u * 45)), mix(low, high, u)) for u in [i / 90 for i in range(91)]]
-            milk.append(link(mesh('suvoi', *lathe(pr, 32), mm), None)); milk[-1].location = (neck.x, 0, 0)
+            sv, sf, ns, ng = [], [], 150, 40  # șuvoiul se subțiază în cădere, ondulează și se lărgește la impact
+            for i in range(ns + 1):
+                h = mix(low, high, i / ns); fall = max(0, 3.2 - h); w = .078 / (1 + .42 * fall) ** .5
+                w *= 1 + .1 * math.sin(h * 9 + t * 70) + .06 * math.sin(h * 21 + t * 130); w += .085 * math.exp(-(h - low) * 17)
+                w *= min(1, (high - h) * 9 + .02) if high < 3.1 else 1
+                fl = .28 * math.sin(h * 2.2 + 1); an = h * 1.7 + t * 5; cx = .012 * math.sin(h * 3 + t * 30) * min(1, fall)
+                for g in range(ng):
+                    a = 6.28318 * g / ng; x, y = w * (1 + fl) * math.cos(a), w * (1 - fl) * math.sin(a)
+                    sv.append((cx + x * math.cos(an) - y * math.sin(an), x * math.sin(an) + y * math.cos(an), h))
+            for i in range(ns):
+                for g in range(ng): sf.append((i*ng+g, i*ng+(g+1)%ng, (i+1)*ng+(g+1)%ng, (i+1)*ng+g))
+            milk.append(link(mesh('suvoi', sv, sf, mm), None)); milk[-1].location = (neck.x, 0, 0)
         look((0, -8.2, mix(2.0, .8, ease(t))), (0, 0, .12), 76)
 
 for i in frames:

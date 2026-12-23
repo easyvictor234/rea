@@ -9,7 +9,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene; R_ = S.render; C = S.cycles; R_.engine = 'CYCLES'; C.device = 'CPU'; C.samples = spp; C.seed = 1
 C.use_denoising = True; C.denoiser = 'OPENIMAGEDENOISE'; C.use_adaptive_sampling = True; C.adaptive_threshold = .03; C.adaptive_min_samples = 12
 C.max_bounces = 12; C.diffuse_bounces = 3; C.glossy_bounces = 5; C.transmission_bounces = 12; C.sample_clamp_indirect = 4; C.caustics_reflective = False
-R_.resolution_x = size; R_.resolution_y = size*9//16; R_.image_settings.file_format = 'PNG'; R_.image_settings.color_mode = 'RGB'; R_.use_persistent_data = True
+R_.resolution_x = size; R_.resolution_y = size*9//16; PLATE = len(sys.argv) > 7
+CX, Y0 = {'cereale': (.73, .1), 'nutret': (.27, .1), 'lapte': (.73, .2593)}[kind]; RW, RH = 800/1920, 800/1080
+if not PLATE: R_.use_border = True; R_.use_crop_to_border = True; R_.border_min_x, R_.border_max_x, R_.border_min_y, R_.border_max_y = CX-RW/2, CX+RW/2, Y0, Y0+RH; R_.image_settings.file_format = 'PNG'; R_.image_settings.color_mode = 'RGB'; R_.use_persistent_data = True
 S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'
 W = bpy.data.worlds.new('w'); S.world = W; W.use_nodes = True; nt = W.node_tree; bg = nt.nodes.get('Background') or nt.nodes.new('ShaderNodeBackground')
 bg.inputs[0].default_value = (.5, .7, .62, 1); bg.inputs[1].default_value = .04
@@ -52,6 +54,7 @@ def spline(pts, n=10):
 def backdrop(col, rough):  # seamless paper sweep
     pr = [(-14, 0), (5, 0)] + [(5 + 5*math.sin(a), 5 - 5*math.cos(a)) for a in [i*math.pi/2/24 for i in range(1, 25)]] + [(10, 20)]
     m, b = mat('fond', Base_Color=(*col, 1), Roughness=.9, Specular_IOR_Level=0)
+    if kind != 'nutret': b.inputs['Base Color'].default_value = (.0012, .026, .016, 1) if kind == 'cereale' else (.0004, .009, .0055, 1); b.inputs['Emission Color'].default_value = (.002, .042, .026, 1); b.inputs['Emission Strength'].default_value = 1
     link(mesh('fond', [(x, y, z) for y, z in pr for x in (-30, 30)], [(i*2, i*2+1, i*2+3, i*2+2) for i in range(len(pr)-1)], m))
 root = bpy.data.objects.new('root', None); S.collection.objects.link(root)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); S.collection.objects.link(cam); S.camera = cam
@@ -60,7 +63,7 @@ def look(az, el, d, aim, lens, f=None, focus=None):
     cam.location = p; cam.rotation_euler = (Vector(aim) - p).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens; cam.data.sensor_width = 64; cam.data.shift_x = SHIFT
     if f: cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = f; cam.data.dof.focus_distance = focus or d
 ease = lambda t: t*t*(3-2*t); mix = lambda a, b, t: a+(b-a)*t
-EMERALD = (.003, .075, .046); SHIFT = {'cereale': -.2, 'nutret': .17, 'lapte': -.17}[kind]
+EMERALD = (.003, .075, .046); SHIFT = .5-CX
 
 if kind == 'cereale':
     backdrop(EMERALD, .55)
@@ -121,7 +124,7 @@ if kind == 'cereale':
         o = link(mesh(f'spic{seed}', V, F, hm), root); o.matrix_local = Matrix.Translation(origin) @ Euler((roll, pitch, az), 'XYZ').to_matrix().to_4x4()
     ear((-.95, -.42, .66), .3, -.12, .3, 1.9, 1); ear((-.72, .1, .8), .62, -.16, 1.1, 1.95, 2); ear((-.9, -.75, .52), -.06, -.1, -.5, 1.8, 3)
     def pose(t):
-        e = ease(t); look(mix(-.5, .32, t), mix(.34, .46, e), mix(5.0, 7.2, e), (mix(.2, .05, e), -.1, mix(.72, .5, e)), 66, mix(.2, .28, e), mix(4.72, 6.9, e))
+        root.rotation_euler = (0, 0, mix(-.5, .75, t)); look(0, .4, 14.2, (0, 0, .45), 66, .5)
 
 if kind == 'nutret':
     backdrop((.0045, .005, .005), .42)
@@ -144,7 +147,7 @@ if kind == 'nutret':
             h = .032*np.sin(r*30+a)+.02*np.sin(5*a+r*4)-np.maximum(0, r/R-.9)*.5+g.normal(-.02, .016, N)[:, None]+(np.abs(g.normal(0, .04, N))*(g.random(N) < .25))[:, None]*(u+.5)**2
             P = np.stack([sd*(L/2+h), r*np.cos(a), r*np.sin(a)], -1); nor = np.stack([sd+0*a, 0*a, 0*a], -1)
         else:  # paie căzute pe podea
-            ln = g.uniform(.1, .6, N)[:, None]; b = g.random(N)[:, None]*6.28318; rad = np.abs(g.normal(0, .85, N))[:, None]; th = g.random(N)[:, None]*6.28318
+            ln = g.uniform(.1, .6, N)[:, None]; b = g.random(N)[:, None]*6.28318; rad = np.abs(g.normal(0, .4, N))[:, None]; th = g.random(N)[:, None]*6.28318
             x = np.cos(th)*(rad+.2)*1.5+u*ln*np.cos(b); y = np.sin(th)*(rad+.5)+u*ln*np.sin(b)+g.normal(0, .05, N)[:, None]*(4*u*u-1); z = .006+np.abs(g.normal(0, .012, N))[:, None]+0*u; P = np.stack([x, y, z], -1); nor = np.stack([0*x, 0*x, 0*x+1], -1)
         T = np.gradient(P, axis=1); T /= np.linalg.norm(T, axis=-1, keepdims=True)+1e-9; B = np.cross(nor, T); B /= np.linalg.norm(B, axis=-1, keepdims=True)+1e-9; nor = np.cross(T, B)
         w = g.choice([.0024, .0032, .004, .0056], N, p=[.3, .35, .25, .1])[:, None, None]; tw = (g.random(N)[:, None]*3.14+u*2)[..., None]; s1, s2 = np.cos(tw)*B+np.sin(tw)*nor, np.cos(tw)*nor-np.sin(tw)*B
@@ -152,9 +155,9 @@ if kind == 'nutret':
         return ring.reshape(-1, 3), np.stack(np.broadcast_arrays(base+j+q, base+j+q2, base+j+4+q2, base+j+4+q), -1).reshape(-1, 4)
     for where, N in (('manta', 92000), ('capete', 78000), ('podea', 420)):
         v, f = straws(N, where); me = bpy.data.meshes.new(where); me.vertices.add(len(v)); me.vertices.foreach_set('co', v.astype('f4').ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.astype('i4').ravel())
-        me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 4, dtype='i4')); me.polygons.foreach_set('use_smooth', np.ones(len(f), bool)); me.materials.append(hm); me.update(calc_edges=True); link(me, None if where == 'podea' else root)
+        me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 4, dtype='i4')); me.polygons.foreach_set('use_smooth', np.ones(len(f), bool)); me.materials.append(hm); me.update(calc_edges=True); link(me, root, Matrix.Translation((0, 0, .03-R)) if where == 'podea' else None)
     root.location = (0, 0, R - .03)
-    def pose(t): look(mix(.8, -.6, t), mix(.13, .26, t), mix(8.4, 7.7, t), (0, 0, 1.18), 66, .7, mix(7.4, 6.7, t))
+    def pose(t): root.rotation_euler = (0, 0, mix(-.85, .7, t)); look(0, .2, 13, (0, 0, 1.1), 66, .9)
 
 if kind == 'lapte':
     backdrop(EMERALD, .3)
@@ -185,7 +188,7 @@ if kind == 'lapte':
                 fl = .24*math.sin(h*2.2+1); an = h*1.7+t*5; cx = .012*math.sin(h*3+t*30)*min(1, fall)
                 for q in range(ng): a = 6.283185*q/ng; x, y = w*(1+fl)*math.cos(a), w*(1-fl)*math.sin(a); V.append((cx+x*math.cos(an)-y*math.sin(an), x*math.sin(an)+y*math.cos(an), h))
             old.append(link(mesh('suvoi', V, grid(ns+1, ng), mm), root))
-        e = ease(t); look(mix(-.35, .35, t), mix(.33, .1, e), mix(8.4, 9.2, e), (0, 0, 1.6), 84)
+        look(0, .16, 14.6, (0, 0, 1.28), 84)
 
 for i in frames:
-    pose(i/(total-1)); bpy.context.view_layer.update(); R_.filepath = f'{out}/{i:03d}.png'; bpy.ops.render.render(write_still=True); print('DONE', kind, i, flush=True)
+    pose(i/(total-1)); bpy.context.view_layer.update(); R_.filepath = f'{out}/{"plan" if PLATE else format(i, "03d")}.png'; bpy.ops.render.render(write_still=True); print('DONE', kind, i, flush=True)

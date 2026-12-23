@@ -5,7 +5,8 @@ const out = 'dist-artifact';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/seq`, { recursive: true });
 for (const f of ['app.js', 'styles.css']) cpSync(f, `${out}/${f}`);
-for (const d of ['img', 'fonts']) cpSync(`public/${d}`, `${out}/public/${d}`, { recursive: true });
+for (const d of ['img', 'fonts', 'logo']) cpSync(`public/${d}`, `${out}/public/${d}`, { recursive: true });
+for (const k of ['cereale', 'nutret', 'lapte']) cpSync(`public/seq/${k}/plan.webp`, `${out}/public/seq/${k}/plan.webp`);
 for (const k of ['cereale', 'nutret', 'lapte']) for (const s of ['mobil', 'lat']) {
   const dir = `public/seq/${k}/${s}`;
   writeFileSync(`${out}/seq/${k}-${s}.json`, JSON.stringify(readdirSync(dir).sort().map((f) => readFileSync(`${dir}/${f}`, 'base64'))));
@@ -19,6 +20,6 @@ window.__asset = async (path) => {
   return URL.createObjectURL(new Blob([Uint8Array.from(atob(frames[Number(i)]), (c) => c.charCodeAt(0))], { type: 'image/webp' }));
 };
 }</script>`;
-const search = '<meta name="claude:search" content="Site de prezentare pentru ferma Ada Prod Com din Viișoara, Cluj, în negru și smarald. Vizitatorul derulează prin trei obiecte 3D animate (grâu, balot de fân, sticlă de lapte), apoi găsește culturile, silozurile, creșterea vacilor, istoricul fermei, galerii foto și formularul de vizită. Stil cinematic, ca paginile de produs Apple.">';
+const search = '<meta name="claude:search" content="Site de prezentare pentru ferma Ada Prod Com din Viișoara, Cluj, în negru și smarald. Se deschide prin literele ADA decupate peste apusul de la fermă, continuă cu trei obiecte 3D animate (grâu, balot de fân, sticlă de lapte), un câmp în care fiecare punct e un hectar și ceasul unei zile la fermă. Conține culturile, silozurile, creșterea vacilor, istoricul fermei, galerii foto și formularul de vizită. Stil cinematic, ca paginile de produs Apple.">';
 const html = readFileSync('index.html', 'utf8').replace(/<noscript>.*?<\/noscript>/gs, '').replace('</title>', `</title>\n${search}`).replace('<script src="app.js"', `${loader}\n<script src="app.js"`);
 writeFileSync(`${out}/index.html`, html);

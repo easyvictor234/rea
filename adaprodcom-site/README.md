@@ -5,14 +5,15 @@ Deschide `index.html` în browser. Nu are nevoie de server.
 ## Cum modifici
 - **Texte, cifre, contact, ordinea culturilor:** `continut.json`, apoi `npm install` (o dată) și `npm run build`.
 - **Poze:** `public/img/<nume>-1600.webp` și `<nume>-800.webp`. Păstrează numele.
-- **Obiecte 3D:** `public/seq/<cereale|nutret|lapte>/<lat|mobil>/00–59.webp`. `lat` e 1280×720, `mobil` e pătrat.
+- **Obiecte 3D:** `public/seq/<cereale|nutret|lapte>/<lat|mobil>/00–59.webp`. `lat` are 800×800, `mobil` 560×560, iar `plan.webp` e fundalul de 1920×1080.
 - **Culori:** cele două tonuri (negru, smarald) sunt primele variabile din `styles.css`.
 - **Artifact:** `npm run artifact` pune în `dist-artifact/` varianta de publicat ca artifact.
+- **Logo:** `public/logo/` (alb, negru, semn, pictogramă), vectorial.
 - **Teste:** `npm test` (o dată înainte: `npx playwright install chromium`).
 
 ## Obiectele 3D
 Sunt randate în Blender Cycles (`render/scene.py`) și derulate după scroll, deci browserul nu calculează 3D.
-Pentru re-randare: `pip install bpy numpy pillow opencv-python-headless`, apoi `python render/scene.py <obiect> <folder> 1280 24 60`. Scena e complet procedurală, fără fișiere externe.
+Pentru re-randare: `pip install bpy numpy pillow opencv-python-headless`, apoi `python render/scene.py <obiect> <folder> 1920 22 60`; cu `0 plan` la final face fundalul. Scena e complet procedurală, fără fișiere externe.
 `render/cadre.py <folder>` face cadrele WebP.
 
 ## De confirmat cu firma înainte de publicare
@@ -31,4 +32,4 @@ Formularul deschide aplicația de e-mail; nu trimite singur. Pentru trimitere di
 
 ## Surse
 Poze și logo: adaprodcom.ro. GSAP (licență standard), Lenis (MIT), fonturi OFL.
-Ghiduri: ui-ux-pro-max, frontend-design (Anthropic), gsap-skills (GreenSock). Reper de structură: kingriver.com.au, fără materiale copiate.
+Ghiduri: ui-ux-pro-max, frontend-design (Anthropic), gsap-skills (GreenSock), impeccable, taste-skill. Reper de structură: kingriver.com.au, fără materiale copiate.

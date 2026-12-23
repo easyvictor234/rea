@@ -6,21 +6,25 @@
 <title>Ada Prod Com | Cereale și lapte, Viișoara, Cluj</title>
 <meta name="description" content="Din 1992, în slujba agriculturii românești. Producem cereale și lapte de calitate pentru Hochland România.">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="public/logo/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#continut">Sari la conținut</a>
 <header class="bar">
-  <a class="logo" href="#top"><img src="public/img/logo.webp" width="451" height="132" alt="Ada Prod Com, prima pagină"></a>
+  <a class="logo" href="#top"><img src="public/logo/ada-alb.svg" width="537" height="100" alt="Ada Prod Com, prima pagină"></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Meniu</button>
   <nav id="nav" aria-label="Principal"><a href="#activitati">Activități</a><a href="#cereale">Cereale</a><a href="#nutret">Nutreț</a><a href="#lapte">Lapte</a><a href="#ferma">Ferma</a><a href="#despre">Despre noi</a><a class="btn" href="#vizita">Programează o vizită</a></nav>
 </header>
 <main id="continut">
   <section class="hero" id="top">
-    <div class="hero-text"><h1>Fermă integrată în inima Ardealului</h1><p>Din 1992, în slujba agriculturii românești. Producem cereale și lapte de calitate pentru Hochland România.</p>
-      <div class="actiuni"><a class="btn" href="#activitati">Descoperă ferma</a><a class="link" href="#vizita">Programează o vizită</a></div></div>
-    <div class="cadru"><img src="public/img/silozuri-apus-1600.webp" srcset="public/img/silozuri-apus-800.webp 800w, public/img/silozuri-apus-1600.webp 1600w" sizes="100vw" alt="Silozurile fermei la apus, cu vaci pe malul apei" fetchpriority="high" decoding="async"></div>
-    <dl class="cifre"><div><dt>ani de experiență</dt><dd>30+</dd></div><div><dt>teren agricol</dt><dd>2.000 ha</dd></div><div><dt>vaci de lapte</dt><dd>300</dd></div><div><dt>anul înființării</dt><dd>1992</dd></div></dl>
+    <div class="hero-scena">
+      <div class="cadru"><img src="public/img/silozuri-apus-1600.webp" srcset="public/img/silozuri-apus-800.webp 800w, public/img/silozuri-apus-1600.webp 1600w" sizes="100vw" alt="Silozurile fermei la apus, cu vaci pe malul apei" fetchpriority="high" decoding="async"></div>
+      <canvas class="decupaj" data-litere="ADA" aria-hidden="true"></canvas>
+      <div class="hero-text"><h1>Fermă integrată în inima Ardealului</h1><div><p>Din 1992, în slujba agriculturii românești. Producem cereale și lapte de calitate pentru Hochland România.</p>
+        <div class="actiuni"><a class="btn" href="#activitati">Descoperă ferma</a><a class="link" href="#vizita">Programează o vizită</a></div></div></div>
+      <div class="hero-cifre"><dl class="cifre"><div><dt>ani de experiență</dt><dd>30+</dd></div><div><dt>teren agricol</dt><dd>2.000 ha</dd></div><div><dt>vaci de lapte</dt><dd>300</dd></div><div><dt>anul înființării</dt><dd>1992</dd></div></dl></div>
+    </div>
   </section>
 
   <section class="bloc" id="activitati">
@@ -28,20 +32,24 @@
     <div class="doua"><article><div class="foto"><img src="public/img/camp-verde-1600.webp" srcset="public/img/camp-verde-800.webp 800w, public/img/camp-verde-1600.webp 1600w" sizes="(max-width:860px) 100vw, 50vw" alt="Câmp verde de cereale la începutul verii" loading="lazy" decoding="async"></div><h3>Cultura cerealelor</h3><p>Cultivăm o gamă diversificată de cereale pe terenurile noastre fertile din inima Transilvaniei. Folosim tehnologii agricole moderne pentru randamente optime și practici sustenabile.</p><ul class="puncte"><li>Peste 2.000 de hectare de teren</li><li>Grâu, porumb, orz, rapiță și floarea-soarelui</li><li>Agricultură de precizie</li><li>Rotirea culturilor pentru sol sănătos</li></ul><a class="link" href="#cereale">Află mai multe</a></article><article><div class="foto"><img src="public/img/vaca-1600.webp" srcset="public/img/vaca-800.webp 800w, public/img/vaca-1600.webp 1600w" sizes="(max-width:860px) 100vw, 50vw" alt="Portret de vacă din fermă" loading="lazy" decoding="async"></div><h3>Creșterea vacilor</h3><p>Grija pentru bunăstarea animalelor este prioritatea noastră. Vacile sunt îngrijite în grajduri moderne, cu acces la pășune și furaje de calitate din producția proprie.</p><ul class="puncte"><li>Aproximativ 300 de vaci de lapte, rasa Holstein</li><li>Hrănire naturală și echilibrată</li><li>Grajduri moderne cu confort termic</li><li>Control veterinar constant</li></ul><a class="link" href="#lapte">Află mai multe</a></article></div>
   </section>
   <section class="bloc verde">
-    <div class="cap"><h2>Un ciclu sustenabil</h2><p>Activitățile noastre sunt integrate într-un ciclu natural care maximizează eficiența și protejează mediul.</p></div>
+    <div class="ciclu"><div><div class="cap"><h2>Un ciclu sustenabil</h2><p>Activitățile noastre sunt integrate într-un ciclu natural care maximizează eficiența și protejează mediul.</p></div></div>
+      <svg class="inel" viewBox="-130 -130 260 260" aria-hidden="true"><circle r="110" class="urma"/><circle r="110" class="drum" pathLength="100" transform="rotate(-90)"/><g class="cap-inel"><circle cy="-110" r="9"/></g></svg></div>
     <ol class="pasi"><li><h3>Cultivăm</h3><p>Cultivăm cereale pe terenurile noastre agricole folosind tehnologii moderne de agricultură de precizie.</p></li><li><h3>Hrănim</h3><p>Porumbul și nutrețul produse sunt folosite pentru hrănirea vacilor noastre de lapte.</p></li><li><h3>Reciclăm</h3><p>Gunoiul de grajd este transformat în îngrășământ natural pentru culturi, închizând ciclul.</p></li></ol>
   </section>
 
   <section class="capitol cereale" id="cereale" aria-labelledby="t-cereale">
     <div class="scena">
-      <canvas data-seq="cereale" role="img" aria-label="Spice de grâu așezate pe o grămadă de boabe"></canvas>
-      <noscript><img class="poster" src="public/seq/cereale/lat/59.webp" alt=""></noscript>
+      <div class="plan"><img class="fundal" src="public/seq/cereale/plan.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+        <canvas data-seq="cereale" role="img" aria-label="Spice de grâu așezate pe o grămadă de boabe"></canvas>
+        <noscript><img class="poster" src="public/seq/cereale/lat/59.webp" alt=""></noscript></div>
       <div class="capitol-text"><h2 id="t-cereale">Cereale</h2><p>Cultivăm diverse cereale pe cele 2.000 de hectare de teren agricol aflate în vecinătatea comunei Viișoara, jud. Cluj.</p></div>
     </div>
   </section>
   <section class="bloc">
     <div class="cap"><h2>Terenuri agricole și culturi</h2><p>Ferma noastră cultivă o varietate de cereale pe parcursul întregului an, asigurând o producție constantă și de calitate superioară.</p></div>
-    <ul class="bare"><li><span>Rapiță</span><i style="--p:100.0%"></i><strong>370 ha</strong></li><li><span>Orz</span><i style="--p:81.1%"></i><strong>300 ha</strong></li><li><span>Porumb boabe</span><i style="--p:67.6%"></i><strong>250 ha</strong></li><li><span>Grâu</span><i style="--p:56.8%"></i><strong>210 ha</strong></li><li><span>Porumb siloz</span><i style="--p:40.5%"></i><strong>150 ha</strong></li><li><span>Floarea-soarelui</span><i style="--p:39.2%"></i><strong>145 ha</strong></li></ul>
+    <div class="hectare"><canvas class="puncte-ha" data-culturi='[370,300,250,210,150,145]' role="img" aria-label="Câte un punct pentru fiecare hectar cultivat"></canvas>
+      <p class="legenda">Fiecare punct este un hectar. Alege o cultură ca să o vezi pe câmp.</p>
+      <ul class="alege"><li><button type="button" aria-pressed="false" data-i="0"><span>Rapiță</span><strong>370 ha</strong></button></li><li><button type="button" aria-pressed="false" data-i="1"><span>Orz</span><strong>300 ha</strong></button></li><li><button type="button" aria-pressed="false" data-i="2"><span>Porumb boabe</span><strong>250 ha</strong></button></li><li><button type="button" aria-pressed="false" data-i="3"><span>Grâu</span><strong>210 ha</strong></button></li><li><button type="button" aria-pressed="false" data-i="4"><span>Porumb siloz</span><strong>150 ha</strong></button></li><li><button type="button" aria-pressed="false" data-i="5"><span>Floarea-soarelui</span><strong>145 ha</strong></button></li></ul></div>
     <h3 class="sub">Tehnici de cultivare avansate</h3><ul class="lista"><li><h4 class="mic">Agricultură de precizie</h4><p>Utilizăm tehnologie GPS și senzori pentru optimizarea consumului de apă și îngrășăminte.</p></li><li><h4 class="mic">Agricultură sustenabilă</h4><p>Implementăm rotația culturilor și metode biologice pentru protejarea solului.</p></li><li><h4 class="mic">Îngrășăminte organice</h4><p>Folosim compost și gunoi de grajd de la ferma proprie pentru fertilizare naturală.</p></li><li><h4 class="mic">Semințe certificate</h4><p>Utilizăm doar semințe de înaltă calitate, certificate și testate.</p></li><li><h4 class="mic">Monitorizare meteo</h4><p>Stații meteo conectate pentru decizii informate în timp real.</p></li></ul>
     <div class="galerie" role="group" aria-label="Pe câmp, de la arat la recoltat">
     <div class="galerie-cap"><h3>Pe câmp, de la arat la recoltat</h3><div class="sageti"><button type="button" data-pas="-1" aria-label="Fotografia anterioară">&#8592;</button><button type="button" data-pas="1" aria-label="Fotografia următoare">&#8594;</button></div></div>
@@ -59,8 +67,9 @@
 
   <section class="capitol nutret" id="nutret" aria-labelledby="t-nutret">
     <div class="scena">
-      <canvas data-seq="nutret" role="img" aria-label="Balot rotund de fân"></canvas>
-      <noscript><img class="poster" src="public/seq/nutret/lat/59.webp" alt=""></noscript>
+      <div class="plan"><img class="fundal" src="public/seq/nutret/plan.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+        <canvas data-seq="nutret" role="img" aria-label="Balot rotund de fân"></canvas>
+        <noscript><img class="poster" src="public/seq/nutret/lat/59.webp" alt=""></noscript></div>
       <div class="capitol-text"><h2 id="t-nutret">Nutreț</h2><p>Baza furajeră este proprie: porumb siloz și nutrețuri din culturile noastre, pentru hrana vacilor.</p></div>
     </div>
   </section>
@@ -70,8 +79,9 @@
 
   <section class="capitol lapte" id="lapte" aria-labelledby="t-lapte">
     <div class="scena">
-      <canvas data-seq="lapte" role="img" aria-label="Sticlă care se umple cu lapte"></canvas>
-      <noscript><img class="poster" src="public/seq/lapte/lat/59.webp" alt=""></noscript>
+      <div class="plan"><img class="fundal" src="public/seq/lapte/plan.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+        <canvas data-seq="lapte" role="img" aria-label="Sticlă care se umple cu lapte"></canvas>
+        <noscript><img class="poster" src="public/seq/lapte/lat/59.webp" alt=""></noscript></div>
       <div class="capitol-text"><h2 id="t-lapte">Lapte</h2><p>Cu aproximativ 300 de vaci de lapte, ferma noastră produce lapte de calitate premium, livrat integral către Hochland România.</p></div>
     </div>
   </section>
@@ -86,9 +96,13 @@
   </section>
   <section class="bloc verde">
     <div class="cap"><h2>Îngrijire și bunăstare</h2><p>Credem că vacile fericite produc lapte de calitate superioară. De aceea, oferim condiții optime de viață pentru întregul efectiv.</p></div><ul class="lista"><li><h3 class="mic">Grajduri moderne</h3><p>Spații aerisite, cu temperatură controlată și suprafețe confortabile.</p></li><li><h3 class="mic">Nutriție echilibrată</h3><p>Furajare personalizată cu nutrețuri din culturile proprii.</p></li><li><h3 class="mic">Monitorizarea sănătății</h3><p>Control veterinar regulat și urmărire digitală a sănătății.</p></li><li><h3 class="mic">Igienă riguroasă</h3><p>Curățare zilnică și muls mecanic automatizat.</p></li></ul>
-    <h3 class="sub">Ciclul zilnic</h3>
-    <ol class="zi"><li><time datetime="04:30">4:30</time><h4>Mulsul de dimineață</h4><p>Producție proaspătă de lapte</p></li><li><time datetime="08:00">8:00</time><h4>Hrănire</h4><p>Nutreț proaspăt și furaje</p></li><li><time datetime="16:30">16:30</time><h4>Mulsul de seară</h4><p>Colectare și răcire lapte</p></li></ol>
   </section>
+
+  <section class="zi" id="zi" aria-labelledby="t-zi"><div class="zi-scena">
+    <h2 id="t-zi">O zi la fermă</h2>
+    <p class="ceas" aria-hidden="true">4:30</p>
+    <ol><li data-ora="4:30"><div class="zi-foto"><img src="public/img/muls-1600.webp" srcset="public/img/muls-800.webp 800w, public/img/muls-1600.webp 1600w" sizes="100vw" alt="Sala de muls, cu locuri pe ambele părți" loading="lazy" decoding="async"></div><div class="zi-text"><time datetime="04:30">4:30</time><h3>Mulsul de dimineață</h3><p>Producție proaspătă de lapte</p></div></li><li data-ora="8:00"><div class="zi-foto"><img src="public/img/hranire-1600.webp" srcset="public/img/hranire-800.webp 800w, public/img/hranire-1600.webp 1600w" sizes="100vw" alt="Vaci care mănâncă la frontul de furajare" loading="lazy" decoding="async"></div><div class="zi-text"><time datetime="08:00">8:00</time><h3>Hrănire</h3><p>Nutreț proaspăt și furaje</p></div></li><li data-ora="16:30"><div class="zi-foto"><img src="public/img/turma-1600.webp" srcset="public/img/turma-800.webp 800w, public/img/turma-1600.webp 1600w" sizes="100vw" alt="Turma fermei" loading="lazy" decoding="async"></div><div class="zi-text"><time datetime="16:30">16:30</time><h3>Mulsul de seară</h3><p>Colectare și răcire lapte</p></div></li></ol>
+  </div></section>
 
   <section class="bloc" id="ferma">
     <div class="cap"><h2>Ferma noastră</h2><p>O fermă modernă situată în localitatea Viișoara, județul Cluj, care combină tradiția cu inovația pentru producția agricolă de calitate.</p><p>Astăzi exploatăm peste 2.000 de hectare de teren agricol și găzduim aproximativ 300 de vaci de lapte.</p></div>
@@ -96,7 +110,9 @@
     <h3 class="sub">Tehnologie și infrastructură</h3><ul class="lista"><li><h4 class="mic">Utilaje moderne</h4><p>Tractoare și combine de ultimă generație pentru lucrări agricole eficiente și de precizie.</p></li><li><h4 class="mic">Silozuri de depozitare</h4><p>Capacitate de stocare pentru cereale, cu sisteme de aerare și monitorizare.</p></li><li><h4 class="mic">Grajduri moderne</h4><p>Spații amenajate pentru confortul vacilor, cu sistem de ventilație și temperatură controlată.</p></li><li><h4 class="mic">Management digital</h4><p>Software specializat pentru monitorizarea producției și gestionarea fermei.</p></li></ul>
   </section>
 
-  <section class="bloc linie" id="despre">
+  <section class="rabdare"><div class="rabdare-foto"><img src="public/img/furtuna-1600.webp" srcset="public/img/furtuna-800.webp 800w, public/img/furtuna-1600.webp 1600w" sizes="100vw" alt="Lan auriu sub nori de furtună" loading="lazy" decoding="async"></div><p><span>Recolta</span> <span>nu</span> <span>vine</span> <span>peste</span> <span>noapte.</span></p></section>
+
+  <section class="bloc" id="despre">
     <div class="cap"><h2>Am început în 1992</h2><p>Ada Prodcom SRL a fost înființată în 1992, în comuna Viișoara, județul Cluj. Dezvoltăm o activitate agro-zootehnică integrată: producție vegetală, furaje și fermă de vaci pentru lapte, cu procese controlate și o echipă dedicată.</p></div>
     <h3 class="sub">De la începuturi până azi</h3>
     <ol class="istoric"><li><time datetime="1992">1992</time><div><h4>Fondarea companiei</h4><p>Am început cu o echipă restrânsă și o viziune clară: să oferim soluții inovatoare clienților noștri.</p></div></li><li><time datetime="2020">2020</time><div><h4>Digitalizare completă</h4><p>Am adoptat tehnologii de ultimă generație și am devenit lideri în industria noastră.</p></div></li><li><time datetime="2020">2020</time><div><h4>Parteneriat cu Hochland România</h4><p>Livrăm zilnic lapte de calitate pentru Hochland România, unul dintre cei mai mari producători de brânzeturi din țară.</p></div></li></ol>
@@ -130,6 +146,7 @@
   </section>
 </main>
 <footer>
+  <img class="semn" src="public/logo/semn-alb.svg" width="100" height="100" alt="" loading="lazy">
   <nav aria-label="Subsol"><a href="#activitati">Activități</a><a href="#cereale">Cereale</a><a href="#nutret">Nutreț</a><a href="#lapte">Lapte</a><a href="#ferma">Ferma</a><a href="#despre">Despre noi</a><a href="#vizita">Contact</a></nav>
   <p>© Ada Prod Com. CUI 2893980, J12/4793/1992. Localitatea Viișoara nr. 1527, jud. Cluj, România</p>
 </footer>

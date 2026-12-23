@@ -76,3 +76,24 @@ test('toate fotografiile se încarcă, iar galeria se derulează din buton', asy
   await galerie.getByRole('button', { name: 'Fotografia următoare' }).click();
   await expect.poll(() => galerie.locator('.banda').evaluate((b) => b.scrollLeft)).toBeGreaterThan(300);
 });
+
+test('literele, câmpul de hectare și ceasul răspund la derulare și click', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  const la = (sel, f) => page.evaluate(([s, k]) => { const r = document.querySelector(s).getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * k, behavior: 'instant' }); }, [sel, f]);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await la('.hero', 1);
+  await expect.poll(() => page.evaluate(() => window.__ada.hero.p)).toBe(1);
+  await expect(page.locator('.hero-cifre')).toBeVisible();
+  await la('.hero', 0);
+  await expect.poll(() => page.evaluate(() => window.__ada.hero.p)).toBe(0);
+  await la('.zi', 1);
+  await expect(page.locator('.ceas')).toHaveText('16:30');
+  await la('.zi', 0);
+  await expect(page.locator('.ceas')).toHaveText('4:30');
+  const grau = page.getByRole('button', { name: 'Grâu' });
+  await grau.click();
+  await expect(grau).toHaveAttribute('aria-pressed', 'true');
+  await grau.press('Enter');
+  await expect(grau).toHaveAttribute('aria-pressed', 'false');
+});

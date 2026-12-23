@@ -12,12 +12,12 @@ const galerie = (titlu, l) => `<div class="galerie" role="group" aria-label="${e
 export default (c) => {
   const capitol = (id) => `<section class="capitol ${id}" id="${id}" aria-labelledby="t-${id}">
     <div class="scena">
-      <canvas data-seq="${id}" role="img" aria-label="${esc(c.capitole[id].alt)}"></canvas>
-      <noscript><img class="poster" src="public/seq/${id}/lat/${String(c.cadre - 1).padStart(2, '0')}.webp" alt=""></noscript>
+      <div class="plan"><img class="fundal" src="public/seq/${id}/plan.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+        <canvas data-seq="${id}" role="img" aria-label="${esc(c.capitole[id].alt)}"></canvas>
+        <noscript><img class="poster" src="public/seq/${id}/lat/${String(c.cadre - 1).padStart(2, '0')}.webp" alt=""></noscript></div>
       <div class="capitol-text"><h2 id="t-${id}">${esc(c.capitole[id].titlu)}</h2><p>${esc(c.capitole[id].text)}</p></div>
     </div>
   </section>`;
-  const total = Math.max(...c.culturi.lista.map(([, ha]) => ha));
   return `<!doctype html>
 <html lang="ro">
 <head>
@@ -26,21 +26,25 @@ export default (c) => {
 <title>${esc(c.firma.nume)} | Cereale și lapte, Viișoara, Cluj</title>
 <meta name="description" content="${esc(c.hero.text)}">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="public/logo/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#continut">Sari la conținut</a>
 <header class="bar">
-  <a class="logo" href="#top"><img src="public/img/logo.webp" width="${c.logo.w}" height="${c.logo.h}" alt="${esc(c.firma.nume)}, prima pagină"></a>
+  <a class="logo" href="#top"><img src="public/logo/ada-alb.svg" width="${c.logo.w}" height="${c.logo.h}" alt="${esc(c.firma.nume)}, prima pagină"></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Meniu</button>
   <nav id="nav" aria-label="Principal">${c.meniu.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}<a class="btn" href="#vizita">Programează o vizită</a></nav>
 </header>
 <main id="continut">
   <section class="hero" id="top">
-    <div class="hero-text"><h1>${esc(c.hero.titlu)}</h1><p>${esc(c.hero.text)}</p>
-      <div class="actiuni"><a class="btn" href="#activitati">Descoperă ferma</a><a class="link" href="#vizita">Programează o vizită</a></div></div>
-    <div class="cadru">${img(c.hero.foto, c.hero.alt, { lazy: false })}</div>
-    ${cifre(c.hero.cifre)}
+    <div class="hero-scena">
+      <div class="cadru">${img(c.hero.foto, c.hero.alt, { lazy: false })}</div>
+      <canvas class="decupaj" data-litere="${esc(c.hero.litere)}" aria-hidden="true"></canvas>
+      <div class="hero-text"><h1>${esc(c.hero.titlu)}</h1><div><p>${esc(c.hero.text)}</p>
+        <div class="actiuni"><a class="btn" href="#activitati">Descoperă ferma</a><a class="link" href="#vizita">Programează o vizită</a></div></div></div>
+      <div class="hero-cifre">${cifre(c.hero.cifre)}</div>
+    </div>
   </section>
 
   <section class="bloc" id="activitati">
@@ -48,14 +52,17 @@ export default (c) => {
     <div class="doua">${c.activitati.carduri.map((k) => `<article><div class="foto">${img(k.foto, k.alt, { sizes: '(max-width:860px) 100vw, 50vw' })}</div><h3>${esc(k.titlu)}</h3><p>${esc(k.text)}</p><ul class="puncte">${k.puncte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><a class="link" href="${k.link}">Află mai multe</a></article>`).join('')}</div>
   </section>
   <section class="bloc verde">
-    ${cap(c.activitati.ciclu.titlu, c.activitati.ciclu.text)}
+    <div class="ciclu"><div>${cap(c.activitati.ciclu.titlu, c.activitati.ciclu.text)}</div>
+      <svg class="inel" viewBox="-130 -130 260 260" aria-hidden="true"><circle r="110" class="urma"/><circle r="110" class="drum" pathLength="100" transform="rotate(-90)"/><g class="cap-inel"><circle cy="-110" r="9"/></g></svg></div>
     <ol class="pasi">${c.activitati.ciclu.pasi.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>
   </section>
 
   ${capitol('cereale')}
   <section class="bloc">
     ${cap(c.culturi.titlu, c.culturi.text)}
-    <ul class="bare">${c.culturi.lista.map(([n, ha]) => `<li><span>${esc(n)}</span><i style="--p:${(ha / total * 100).toFixed(1)}%"></i><strong>${ha} ha</strong></li>`).join('')}</ul>
+    <div class="hectare"><canvas class="puncte-ha" data-culturi='${JSON.stringify(c.culturi.lista.map(([, ha]) => ha))}' role="img" aria-label="Câte un punct pentru fiecare hectar cultivat"></canvas>
+      <p class="legenda">${esc(c.culturi.legenda)}</p>
+      <ul class="alege">${c.culturi.lista.map(([n, ha], i) => `<li><button type="button" aria-pressed="false" data-i="${i}"><span>${esc(n)}</span><strong>${ha} ha</strong></button></li>`).join('')}</ul></div>
     <h3 class="sub">${esc(c.culturi.metodeTitlu)}</h3>${lista(c.culturi.metode)}
     ${galerie(c.culturi.galerieTitlu, c.culturi.galerie)}
   </section>
@@ -79,9 +86,13 @@ export default (c) => {
   </section>
   <section class="bloc verde">
     ${cap(c.vaci.ingrijireTitlu, c.vaci.ingrijireText)}${lista(c.vaci.ingrijire, 'h3')}
-    <h3 class="sub">${esc(c.vaci.ziTitlu)}</h3>
-    <ol class="zi">${c.vaci.zi.map(([o, t, d]) => `<li><time datetime="${o.padStart(5, '0')}">${o}</time><h4>${esc(t)}</h4><p>${esc(d)}</p></li>`).join('')}</ol>
   </section>
+
+  <section class="zi" id="zi" aria-labelledby="t-zi"><div class="zi-scena">
+    <h2 id="t-zi">${esc(c.zi.titlu)}</h2>
+    <p class="ceas" aria-hidden="true">4:30</p>
+    <ol>${c.zi.ore.map(([o, t, d, f, alt]) => `<li data-ora="${o}"><div class="zi-foto">${img(f, alt)}</div><div class="zi-text"><time datetime="${o.padStart(5, '0')}">${o}</time><h3>${esc(t)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ol>
+  </div></section>
 
   <section class="bloc" id="ferma">
     ${cap(c.ferma.titlu, c.ferma.text)}
@@ -89,7 +100,9 @@ export default (c) => {
     <h3 class="sub">${esc(c.ferma.facilitatiTitlu)}</h3>${lista(c.ferma.facilitati)}
   </section>
 
-  <section class="bloc linie" id="despre">
+  <section class="rabdare"><div class="rabdare-foto">${img(c.rabdare.foto, c.rabdare.alt)}</div><p>${c.rabdare.text.split(' ').map((w) => `<span>${esc(w)}</span>`).join(' ')}</p></section>
+
+  <section class="bloc" id="despre">
     ${cap(c.despre.titlu, c.despre.text)}
     <h3 class="sub">${esc(c.despre.istoricTitlu)}</h3>
     <ol class="istoric">${c.despre.istoric.map(([a, t, d]) => `<li><time datetime="${a}">${a}</time><div><h4>${esc(t)}</h4><p>${esc(d)}</p></div></li>`).join('')}</ol>
@@ -120,6 +133,7 @@ export default (c) => {
   </section>
 </main>
 <footer>
+  <img class="semn" src="public/logo/semn-alb.svg" width="100" height="100" alt="" loading="lazy">
   <nav aria-label="Subsol">${c.meniu.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}<a href="#vizita">Contact</a></nav>
   <p>© ${esc(c.firma.nume)}. CUI ${c.firma.cui}, ${c.firma.registru}. ${esc(c.firma.adresa)}</p>
 </footer>

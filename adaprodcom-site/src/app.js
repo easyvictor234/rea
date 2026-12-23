@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = (window.__ada = { frames: {}, loaded: {} });
-const asset = (path) => window.__assets?.[path] ?? path;
+const asset = (path) => window.__asset?.(path) ?? path; // variantele împachetate își livrează singure cadrele
 
 if (!still) {
   // Derulare netedă la rotița mouse-ului; pe ecran tactil rămâne cea nativă.
@@ -36,8 +36,10 @@ for (const canvas of document.querySelectorAll('canvas[data-seq]')) {
   };
   const load = async (i) => {
     const image = new Image();
-    image.src = asset(`public/seq/${name}/${size}/${String(i).padStart(2, '0')}.webp`);
-    try { await image.decode(); } catch { return; }
+    try {
+      image.src = await asset(`public/seq/${name}/${size}/${String(i).padStart(2, '0')}.webp`);
+      await image.decode();
+    } catch { return; }
     // ImageBitmap ține cadrul decodat, deci desenarea nu mai blochează derularea.
     images[i] = await createImageBitmap(image).catch(() => image);
     state.loaded[name] = (state.loaded[name] ?? 0) + 1;
@@ -84,4 +86,5 @@ form.addEventListener('submit', (e) => {
   const d = new FormData(form);
   const body = `Nume: ${d.get('nume')}\nTelefon: ${d.get('telefon')}\nTip vizită: ${d.get('tip')}\n\n${d.get('mesaj')}`;
   location.href = state.mailto = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Programare vizită la fermă')}&body=${encodeURIComponent(body)}`;
+  form.querySelector('.nota').textContent = `Dacă aplicația de e-mail nu s-a deschis, scrie-ne la ${form.dataset.email}. Mesajul nu a fost trimis încă.`;
 });

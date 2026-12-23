@@ -65,10 +65,10 @@ export default (c) => `<!doctype html>
     <div class="panou">
       <h2>${esc(c.vizita.titlu)}</h2><p>${esc(c.vizita.text)}</p>
       <form data-email="${esc(c.firma.email)}">
-        <label>Nume complet<input name="nume" autocomplete="name" required></label>
-        <label>Număr de telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
-        <label>Tip vizită<select name="tip">${c.vizita.tipuri.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
-        <label>Mesaj<textarea name="mesaj" rows="3"></textarea></label>
+        <label>Nume complet<input id="camp-nume" name="nume" autocomplete="name" required></label>
+        <label>Număr de telefon<input id="camp-telefon" name="telefon" type="tel" autocomplete="tel" required></label>
+        <label>Tip vizită<select id="camp-tip" name="tip">${c.vizita.tipuri.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
+        <label>Mesaj<textarea id="camp-mesaj" name="mesaj" rows="3"></textarea></label>
         <button class="btn" type="submit">Scrie e-mailul</button>
         <p class="nota" role="status">Se deschide aplicația ta de e-mail, cu mesajul gata completat.</p>
       </form>

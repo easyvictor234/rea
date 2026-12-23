@@ -83,10 +83,10 @@
     <div class="panou">
       <h2>Vino să vezi ferma.</h2><p>Vizitele sunt gratuite pentru grupuri mici, cu ghidaj în limba română. Avem parcare, iar ferma este accesibilă persoanelor cu dizabilități.</p>
       <form data-email="office@adaprodcom.ro">
-        <label>Nume complet<input name="nume" autocomplete="name" required></label>
-        <label>Număr de telefon<input name="telefon" type="tel" autocomplete="tel" required></label>
-        <label>Tip vizită<select name="tip"><option>Vizită individuală</option><option>Vizită de grup</option><option>Vizită școlară</option><option>Vizită de afaceri</option></select></label>
-        <label>Mesaj<textarea name="mesaj" rows="3"></textarea></label>
+        <label>Nume complet<input id="camp-nume" name="nume" autocomplete="name" required></label>
+        <label>Număr de telefon<input id="camp-telefon" name="telefon" type="tel" autocomplete="tel" required></label>
+        <label>Tip vizită<select id="camp-tip" name="tip"><option>Vizită individuală</option><option>Vizită de grup</option><option>Vizită școlară</option><option>Vizită de afaceri</option></select></label>
+        <label>Mesaj<textarea id="camp-mesaj" name="mesaj" rows="3"></textarea></label>
         <button class="btn" type="submit">Scrie e-mailul</button>
         <p class="nota" role="status">Se deschide aplicația ta de e-mail, cu mesajul gata completat.</p>
       </form>

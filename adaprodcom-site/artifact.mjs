@@ -21,6 +21,6 @@ window.__asset = async (path) => {
   return URL.createObjectURL(new Blob([Uint8Array.from(atob(frames[Number(i)]), (c) => c.charCodeAt(0))], { type: 'image/webp' }));
 };
 }</script>`;
-const search = '<meta name="claude:search" content="Site de prezentare pentru ferma Ada Prod Com din Viișoara, Cluj, în negru și smarald. Se deschide prin literele ADA decupate peste apusul de la fermă, continuă cu trei obiecte 3D animate (grâu, balot de fân, sticlă de lapte), un câmp în care fiecare punct e un hectar și ceasul unei zile la fermă. Conține culturile, silozurile, creșterea vacilor, istoricul fermei, galerii foto și formularul de vizită. Stil cinematic, ca paginile de produs Apple.">';
+const search = '<meta name="claude:search" content="Site de prezentare pentru ferma Ada Prod Com din Viișoara, Cluj, în negru și smarald. Se deschide prin logo-ul ada decupat peste apusul de la fermă, continuă cu trei obiecte 3D animate (grâu, balot de fân, sticlă de lapte), un câmp în care fiecare punct e un hectar și ceasul unei zile la fermă. Conține culturile, silozurile, creșterea vacilor, istoricul fermei, galerii foto și formularul de vizită. Stil cinematic, ca paginile de produs Apple.">';
 const html = readFileSync(pagini ? 'pagini.html' : 'index.html', 'utf8').replace(/<noscript>.*?<\/noscript>/gs, '').replace('</title>', `</title>\n${pagini ? search.replace('Site de prezentare', 'Site de prezentare cu mai multe pagini') : search}`).replace('<script src="app.js"', `${loader}\n<script src="app.js"`);
 writeFileSync(`${out}/index.html`, html);

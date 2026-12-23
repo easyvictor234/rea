@@ -20,7 +20,7 @@ export const cuPagini = (c) => {
   if (i !== ordine.length) throw new Error(`continut.json împarte ${ordine.length} secțiuni, dar pagina are ${i}`);
   return html.replace(`<section data-pag="${restul[0].id}"`, `${usi}\n  $&`)
     .replace('<body>', '<body class="pagini">')
-    .replace('</main>', `  <a class="urmeaza" href="#${restul[0].id}"><span>Urmează</span><strong>${esc(restul[0].nume)}</strong></a>\n</main>\n<div class="cortina" aria-hidden="true"><img src="public/logo/semn-alb.svg" width="100" height="100" alt=""></div>`);
+    .replace('</main>', `  <a class="urmeaza" href="#${restul[0].id}"><span>Urmează</span><strong>${esc(restul[0].nume)}</strong></a>\n</main>\n<div class="cortina" aria-hidden="true"><img src="public/logo/ada-alb.svg" width="${c.logo.w}" height="${c.logo.h}" alt=""></div>`);
 };
 
 export default function pagina(c) {
@@ -54,7 +54,7 @@ export default function pagina(c) {
   <section class="hero" id="top">
     <div class="hero-scena">
       <div class="cadru">${img(c.hero.foto, c.hero.alt, { lazy: false })}</div>
-      <canvas class="decupaj" data-litere="${esc(c.hero.litere)}" aria-hidden="true"></canvas>
+      <canvas class="decupaj" aria-hidden="true"></canvas>
       <div class="hero-text"><h1>${esc(c.hero.titlu)}</h1><div><p>${esc(c.hero.text)}</p>
         <div class="actiuni"><a class="btn" href="#activitati">Descoperă ferma</a><a class="link" href="#vizita">Programează o vizită</a></div></div></div>
       <div class="hero-cifre">${cifre(c.hero.cifre)}</div>
@@ -147,7 +147,7 @@ export default function pagina(c) {
   </section>
 </main>
 <footer>
-  <img class="semn" src="public/logo/semn-alb.svg" width="100" height="100" alt="" loading="lazy">
+  <img class="semn" src="public/logo/ada-alb.svg" width="${c.logo.w}" height="${c.logo.h}" alt="" loading="lazy">
   <nav aria-label="Subsol">${c.meniu.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}<a href="#vizita">Contact</a></nav>
   <p>© ${esc(c.firma.nume)}. CUI ${c.firma.cui}, ${c.firma.registru}. ${esc(c.firma.adresa)}</p>
 </footer>

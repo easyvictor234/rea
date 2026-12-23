@@ -8,7 +8,7 @@ Deschide `index.html` în browser. Nu are nevoie de server.
 - **Obiecte 3D:** `public/seq/<cereale|nutret|lapte>/<lat|mobil>/00–59.webp`. `lat` are 800×800, `mobil` 560×560, iar `plan.webp` e fundalul de 1920×1080.
 - **Culori:** cele două tonuri (negru, smarald) sunt primele variabile din `styles.css`.
 - **Artifact:** `npm run artifact` pune în `dist-artifact/` varianta de publicat ca artifact.
-- **Logo:** `public/logo/` (alb, negru, semn, pictogramă), vectorial.
+- **Logo:** desenat o singură dată în `src/logo.mjs`; `npm run build` scrie de acolo `public/logo/` (alb, negru, pictogramă).
 - **Teste:** `npm test` (o dată înainte: `npx playwright install chromium`).
 
 ## Obiectele 3D

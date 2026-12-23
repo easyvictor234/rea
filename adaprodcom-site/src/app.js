@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { ada, tm, marime, picior } from './logo.mjs';
 
 gsap.registerPlugin(ScrollTrigger);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,9 +113,9 @@ if (!still) {
   for (const el of document.querySelectorAll('.cap')) gsap.from(el.children, { y: 34, autoAlpha: 0, stagger: 0.09, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 86%' } });
 }
 
-// Deschiderea: literele sunt decupate dintr-un strat negru; derularea trece prin litera din mijloc.
+// Deschiderea: logo-ul e decupat dintr-un strat negru; derularea trece prin piciorul literei d.
 {
-  const canvas = document.querySelector('.decupaj'), ctx = canvas.getContext('2d'), word = canvas.dataset.litere;
+  const canvas = document.querySelector('.decupaj'), ctx = canvas.getContext('2d'), forma = new Path2D(ada + tm);
   const hero = { p: 0 };
   const draw = () => {
     const dpr = Math.min(devicePixelRatio, 1.5), w = canvas.clientWidth, h = canvas.clientHeight;
@@ -123,24 +124,20 @@ if (!still) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     if (hero.p >= 1) return;
-    ctx.font = '800 100px Geist, sans-serif';
-    const wide = ctx.measureText(word).width / 100;
-    const pad = Math.max(20, (w - 1200) / 2), em = Math.min((w - pad * 2) / wide, (h * 0.5) / 0.71);
-    const target = ctx.measureText(word[0]).width / 100 + 0.145; // mijlocul piciorului literei D
-    const grow = Math.pow((Math.max(w, h) * 11) / em, Math.pow(hero.p, 1.25));
-    const size = em * grow, x0 = pad, base = 64 + (w < 860 ? h * 0.13 : h * 0.045) + em * 0.71;
-    const fx = x0 + target * em, fy = base - em * 0.355, q = 1 - Math.pow(1 - hero.p, 2);
+    const pad = Math.max(20, (w - 1200) / 2), start = Math.min((w - pad * 2) / marime.w, (h * 0.5) / marime.h);
+    const size = start * Math.pow((Math.max(w, h) * 1.8) / picior.w / start, Math.pow(hero.p, 1.25));
+    const fx = pad + picior.x * start, fy = 64 + (w < 860 ? h * 0.13 : h * 0.045) + picior.y * start, q = 1 - Math.pow(1 - hero.p, 2);
     const cx = fx + (w / 2 - fx) * q, cy = fy + (h / 2 - fy) * q;
     ctx.globalAlpha = Math.min(1, (1 - hero.p) / 0.12);
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.font = `800 ${size}px Geist, sans-serif`;
-    ctx.fillText(word, cx - target * size, cy + 0.355 * size);
+    ctx.translate(cx - picior.x * size, cy - picior.y * size);
+    ctx.scale(size, size);
+    ctx.fill(forma);
     ctx.globalCompositeOperation = 'source-over';
   };
-  document.fonts.load('800 100px Geist', word).then(draw, draw);
   addEventListener('resize', draw);
   draw();
   if (!still) {

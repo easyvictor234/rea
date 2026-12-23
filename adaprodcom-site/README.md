@@ -10,8 +10,8 @@ Deschide `index.html` în browser. Nu are nevoie de server.
 
 ## Obiectele 3D
 Sunt randate în Blender Cycles (`render/scene.py`) și derulate după scroll, deci browserul nu calculează 3D.
-Pentru re-randare: `pip install bpy numpy pillow`, apoi pune în `render/assets/` modelul Poly Haven `wooden_bucket_01`
-(`bucket/b.gltf` și texturile 2k) și HDRI-ul `studio_small_08` (`studio.hdr`, 2k). `render/cadre.py` face cadrele WebP.
+Pentru re-randare: `pip install bpy numpy pillow opencv-python-headless`, apoi pune în `render/assets/` modelul Poly Haven `wooden_bucket_01`
+(`bucket/b.gltf` și texturile 2k) și HDRI-ul `studio_small_08` (`studio.hdr`, 2k). `render/cadre.py` face cadrele WebP și le calculează din vecini pe cele lipsă.
 
 ## De confirmat cu firma înainte de publicare
 Textele și cifrele sunt preluate de pe adaprodcom.ro (decembrie 2026). Site-ul actual are câteva nepotriviri:

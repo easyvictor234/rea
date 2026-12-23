@@ -1,0 +1,19 @@
+{
+  "firma": { "nume": "Ada Prod Com", "cui": "2893980", "registru": "J12/4793/1992", "telefon": "0264 327 281", "telefonLink": "+40264327281", "email": "office@adaprodcom.ro", "adresa": "Viișoara nr. 1527, jud. Cluj", "program": "Luni–vineri, 8:00–17:00", "weekend": "Sâmbătă și duminică, cu programare" },
+  "meniu": [["#producem", "Ce producem"], ["#culturi", "Culturi"], ["#zi", "O zi la fermă"], ["#despre", "Despre noi"]],
+  "hero": { "titlu": "În inima Ardealului.", "text": "Fermă integrată de cereale și lapte, în Viișoara, din 1992.", "imagini": ["silozuri-apus", "recolta-praf", "camp-auriu"] },
+  "intro": { "titlu": "Cultivăm. Hrănim. Mulgem. Și o luăm de la capăt.", "text": "Lucrăm peste 2.000 de hectare și creștem aproximativ 300 de vaci de lapte. Câmpul hrănește vacile, iar gunoiul de grajd se întoarce în câmp, ca îngrășământ." },
+  "capitole": [
+    { "id": "cereale", "titlu": "Cereale", "text": "Grâu, orz, porumb, rapiță și floarea-soarelui, din câmpurile de lângă Viișoara. Recolta intră în silozurile fermei.", "cifra": "5.000+ t", "eticheta": "capacitate de depozitare", "foto": "boabe", "alt": "Găleată de lemn plină cu boabe de grâu" },
+    { "id": "nutret", "titlu": "Nutreț", "text": "Porumbul siloz și nutrețul din culturile proprii ajung în hrana vacilor.", "cifra": "150 ha", "eticheta": "porumb siloz", "foto": "furaj", "alt": "Balot rotund de fân" },
+    { "id": "lapte", "titlu": "Lapte", "text": "Vaci Holstein, mulse într-o sală 2×10 tip brăduț. Laptele merge integral la Hochland România, pentru brânzeturi.", "cifra": "8.000 l", "eticheta": "lapte pe cap de vacă, pe an", "foto": "vaci-spate", "alt": "Sticlă care se umple cu lapte" }
+  ],
+  "culturi": { "titlu": "Fiecare fâșie, la scara ei.", "text": "Mărimea fâșiei arată suprafața cultivată.", "lista": [["Rapiță", 370, "#f2c619"], ["Orz", 300, "#d9cf94"], ["Porumb boabe", 250, "#ee9f22"], ["Grâu", 210, "#dfb05c"], ["Porumb siloz", 150, "#8fae4b"], ["Floarea-soarelui", 145, "#ffdc4f"]] },
+  "turma": { "titlu": "Aproximativ 300 de vaci de lapte.", "text": "Grajduri ventilate, furaje din producția proprie și control veterinar regulat.", "foto": "turma", "alt": "Vacile fermei Ada Prod Com privesc spre cameră" },
+  "zi": { "titlu": "Ziua începe la 4:30.", "lista": [
+    { "ora": "4:30", "titlu": "Mulsul de dimineață", "foto": "muls", "alt": "Sala de muls cu locuri pe ambele părți" },
+    { "ora": "8:00", "titlu": "Hrănirea", "foto": "hranire", "alt": "Vaci care mănâncă la frontul de furajare" },
+    { "ora": "16:30", "titlu": "Mulsul de seară și răcirea laptelui", "foto": "vaca", "alt": "Portret de vacă din fermă" } ] },
+  "despre": { "titlu": "28 de oameni, pe câmp și în fermă.", "text": ["Ada Prodcom SRL a fost înființată în 1992, în comuna Viișoara. Astăzi, o echipă de 28 de oameni îngrijește zilnic culturile și animalele.", "Recolta nu vine peste noapte. Investim în utilaje, în sol și în depozitare, apoi avem răbdare."], "foto": "pasune", "alt": "Vaci pe pășune, lângă silozurile fermei" },
+  "vizita": { "titlu": "Vino să vezi ferma.", "text": "Vizitele sunt gratuite pentru grupuri mici, cu ghidaj în limba română. Avem parcare, iar ferma este accesibilă persoanelor cu dizabilități.", "tipuri": ["Vizită individuală", "Vizită de grup", "Vizită școlară", "Vizită de afaceri"], "foto": "combine", "alt": "Combine CLAAS la recoltat" }
+}

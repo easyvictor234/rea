@@ -2,39 +2,65 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const url = new URL('../index.html', import.meta.url).href;
+const goTo = (page, chapter, end) => page.evaluate(([c, e]) => {
+  const r = document.getElementById(c).getBoundingClientRect();
+  scrollTo({ top: scrollY + (e ? r.bottom - innerHeight : r.top - innerHeight), behavior: 'instant' });
+}, [chapter, end]);
 
 for (const [name, viewport] of [['telefon', { width: 375, height: 740 }], ['tableta', { width: 768, height: 1024 }], ['desktop', { width: 1440, height: 900 }]]) {
-  test(`${name}: fără erori, fără scroll orizontal, sticla se umple`, async ({ page }) => {
+  test(`${name}: capitolele 3D merg înainte și înapoi`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.setViewportSize(viewport);
     await page.goto(url);
-    await expect.poll(() => page.evaluate(() => window.__ada?.webgl)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-    await page.evaluate(() => scrollTo({ top: document.querySelector('#drum').getBoundingClientRect().bottom - innerHeight, behavior: 'instant' }));
-    await expect.poll(() => page.evaluate(() => window.__ada.fill)).toBeGreaterThan(0.9);
-    await expect(page.getByRole('link', { name: 'Contact' })).toBeVisible();
+    for (const chapter of ['cereale', 'nutret', 'lapte']) {
+      await goTo(page, chapter, true);
+      await expect.poll(() => page.evaluate((c) => window.__ada.loaded[c], chapter)).toBe(60);
+      await expect.poll(() => page.evaluate((c) => window.__ada.frames[c], chapter)).toBe(59);
+    }
+    await goTo(page, 'cereale', false);
+    await expect.poll(() => page.evaluate(() => Object.values(window.__ada.frames))).toEqual([0, 0, 0]);
     expect(errors).toEqual([]);
   });
 }
 
-test('mișcare redusă: cifrele apar direct', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('meniul de telefon se deschide și se închide din tastatură', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(url);
-  await expect(page.locator('.fact dd').first()).toHaveText('peste 2.000');
+  const link = page.getByRole('navigation').getByRole('link', { name: 'Culturi' });
+  await expect(link).toBeHidden();
+  await page.getByRole('button', { name: 'Meniu' }).press('Enter');
+  await expect(link).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeHidden();
 });
 
-test('fără JavaScript conținutul rămâne vizibil', async ({ browser }) => {
+test('formularul pregătește e-mailul de programare', async ({ page }) => {
+  await page.goto(url);
+  await page.getByLabel('Nume complet').fill('Ana Pop');
+  await page.getByLabel('Număr de telefon').fill('0700 000 000');
+  await page.getByLabel('Tip vizită').selectOption('Vizită școlară');
+  await page.getByRole('button', { name: 'Scrie e-mailul' }).click();
+  const mail = decodeURIComponent(await page.evaluate(() => window.__ada.mailto));
+  expect(mail).toContain('mailto:office@adaprodcom.ro');
+  expect(mail).toContain('Vizită școlară');
+});
+
+test('fără JavaScript textul și produsele rămân vizibile', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto(url);
-  await expect(page.getByText('Laptele este livrat către Hochland România.')).toBeVisible();
-  await expect(page.getByRole('link', { name: '0264 327 281' })).toBeVisible();
+  await expect(page.getByText('Laptele merge integral la Hochland România')).toBeVisible();
+  await expect(page.locator('.lapte .poster')).toBeVisible();
 });
 
-test('accesibilitate (axe)', async ({ page }) => {
+for (const width of [375, 1440]) test(`accesibilitate (axe), ${width}px, mișcare redusă`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(url);
+  await goTo(page, 'lapte', true);
+  await expect.poll(() => page.evaluate(() => window.__ada.loaded.lapte)).toBe(1);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 });

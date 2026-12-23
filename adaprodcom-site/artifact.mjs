@@ -1,7 +1,8 @@
-// Construiește dist-artifact/: aceeași pagină, cu cadrele 3D grupate câte un JSON pe obiect și mărime.
+// node artifact.mjs [pagini]: construiește dist-artifact/ (o pagină) sau dist-pagini/ (mai multe pagini), cu cadrele 3D grupate câte un JSON pe obiect și mărime.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import './build.mjs';
-const out = 'dist-artifact';
+const pagini = process.argv[2] === 'pagini';
+const out = pagini ? 'dist-pagini' : 'dist-artifact';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/seq`, { recursive: true });
 for (const f of ['app.js', 'styles.css']) cpSync(f, `${out}/${f}`);
@@ -21,5 +22,5 @@ window.__asset = async (path) => {
 };
 }</script>`;
 const search = '<meta name="claude:search" content="Site de prezentare pentru ferma Ada Prod Com din Viișoara, Cluj, în negru și smarald. Se deschide prin literele ADA decupate peste apusul de la fermă, continuă cu trei obiecte 3D animate (grâu, balot de fân, sticlă de lapte), un câmp în care fiecare punct e un hectar și ceasul unei zile la fermă. Conține culturile, silozurile, creșterea vacilor, istoricul fermei, galerii foto și formularul de vizită. Stil cinematic, ca paginile de produs Apple.">';
-const html = readFileSync('index.html', 'utf8').replace(/<noscript>.*?<\/noscript>/gs, '').replace('</title>', `</title>\n${search}`).replace('<script src="app.js"', `${loader}\n<script src="app.js"`);
+const html = readFileSync(pagini ? 'pagini.html' : 'index.html', 'utf8').replace(/<noscript>.*?<\/noscript>/gs, '').replace('</title>', `</title>\n${pagini ? search.replace('Site de prezentare', 'Site de prezentare cu mai multe pagini') : search}`).replace('<script src="app.js"', `${loader}\n<script src="app.js"`);
 writeFileSync(`${out}/index.html`, html);

@@ -557,5 +557,54 @@
   "text": "Recolta nu vine peste noapte.",
   "foto": "furtuna",
   "alt": "Lan auriu sub nori de furtună"
- }
+ },
+ "pagini": [
+  {
+   "id": "top",
+   "nume": "Acasă",
+   "sectiuni": 3
+  },
+  {
+   "id": "cereale",
+   "nume": "Cereale",
+   "text": "Culturile, tehnicile de lucru și silozurile",
+   "foto": "camp-auriu",
+   "sectiuni": 3
+  },
+  {
+   "id": "nutret",
+   "nume": "Nutreț",
+   "text": "Baza furajeră proprie",
+   "foto": "hranire",
+   "sectiuni": 2
+  },
+  {
+   "id": "lapte",
+   "nume": "Lapte",
+   "text": "Vacile Holstein, sala de muls și îngrijirea",
+   "foto": "turma",
+   "sectiuni": 3
+  },
+  {
+   "id": "ferma",
+   "nume": "Ferma",
+   "text": "O zi la fermă, tehnologie și infrastructură",
+   "foto": "pasune",
+   "sectiuni": 2
+  },
+  {
+   "id": "despre",
+   "nume": "Despre noi",
+   "text": "Povestea din 1992 până azi și ce ne pasă",
+   "foto": "furtuna",
+   "sectiuni": 2
+  },
+  {
+   "id": "vizita",
+   "nume": "Vizită",
+   "text": "Programare, contact și cum ajungi",
+   "foto": "silozuri-apus",
+   "sectiuni": 1
+  }
+ ]
 }

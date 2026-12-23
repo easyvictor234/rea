@@ -97,3 +97,43 @@ test('literele, câmpul de hectare și ceasul răspund la derulare și click', a
   await grau.press('Enter');
   await expect(grau).toHaveAttribute('aria-pressed', 'false');
 });
+
+for (const [name, viewport] of [['telefon', { width: 375, height: 740 }], ['desktop', { width: 1440, height: 900 }]]) test(`versiunea cu pagini, ${name}: fiecare pagină arată doar secțiunile ei`, async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize(viewport);
+  await page.goto(url.replace('index.html', 'pagini.html'));
+  await expect(page.getByRole('heading', { level: 1, name: 'Fermă integrată' })).toBeVisible();
+  await expect(page.locator('#cereale')).toBeHidden();
+  await page.locator('.usi').getByRole('link', { name: 'Cereale' }).click();
+  for (const [id, urmatoarea] of [['cereale', 'Nutreț'], ['nutret', 'Lapte'], ['lapte', 'Ferma'], ['ferma', 'Despre noi'], ['despre', 'Programează o vizită']]) {
+    await expect.poll(() => page.evaluate(() => window.__ada.pagina)).toBe(id);
+    await expect(page.locator('.cortina')).toBeHidden();
+    expect(await page.evaluate(() => [...document.querySelectorAll('[data-pag]')].filter((s) => s.offsetHeight).every((s) => s.dataset.pag === window.__ada.pagina))).toBe(true);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    const next = page.locator('.urmeaza');
+    await expect(next).toContainText(urmatoarea);
+    if (['cereale', 'nutret', 'lapte'].includes(id)) {
+      await goTo(page, id, true);
+      await expect.poll(() => page.evaluate((c) => window.__ada.frames[c], id)).toBe(59);
+    }
+    await next.click();
+  }
+  await expect(page.getByLabel('Nume complet')).toBeVisible();
+  await expect(page.locator('.urmeaza')).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('#despre')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('versiunea cu pagini: accesibilitate și link direct', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const id of ['top', 'cereale', 'nutret', 'lapte', 'ferma', 'despre', 'vizita']) {
+    await page.goto('about:blank');
+    await page.goto(`${url.replace('index.html', 'pagini.html')}#${id}`);
+    await expect(page.locator(`#${id}`)).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${id} ${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  }
+});

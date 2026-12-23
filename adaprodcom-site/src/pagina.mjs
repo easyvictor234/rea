@@ -9,7 +9,21 @@ const galerie = (titlu, l) => `<div class="galerie" role="group" aria-label="${e
     <ul class="banda" tabindex="0" aria-label="${esc(titlu)}, fotografii">${l.map(([f, t, d]) => `<li><figure>${img(f, `${t}: ${d}`, { sizes: '(max-width:860px) 82vw, 46vw' })}<figcaption><strong>${esc(t)}</strong> ${esc(d)}</figcaption></figure></li>`).join('')}</ul>
   </div>`;
 
-export default (c) => {
+// Versiunea cu pagini: fiecare secțiune primește pagina ei, iar src/app.js arată câte una.
+export const cuPagini = (c) => {
+  const [acasa, ...restul] = c.pagini;
+  const usi = `<section class="bloc usi" data-pag="top"><h2>Intră în fermă</h2><ul>${restul.map((p) => `<li><a href="#${p.id}"><strong>${esc(p.nume)}</strong><span>${esc(p.text)}</span><i>${img(p.foto, '', { sizes: '30vw' })}</i></a></li>`).join('')}</ul></section>`;
+  const ordine = c.pagini.flatMap((p) => Array(p.sectiuni).fill(p.id));
+  let i = 0;
+  const html = pagina({ ...c, meniu: c.pagini.slice(0, -1).map((p) => [`#${p.id}`, p.nume]) })
+    .replace(/<section class="/g, () => { const pag = ordine[i++]; return `<section data-pag="${pag}" class="`; });
+  if (i !== ordine.length) throw new Error(`continut.json împarte ${ordine.length} secțiuni, dar pagina are ${i}`);
+  return html.replace(`<section data-pag="${restul[0].id}"`, `${usi}\n  $&`)
+    .replace('<body>', '<body class="pagini">')
+    .replace('</main>', `  <a class="urmeaza" href="#${restul[0].id}"><span>Urmează</span><strong>${esc(restul[0].nume)}</strong></a>\n</main>\n<div class="cortina" aria-hidden="true"><img src="public/logo/semn-alb.svg" width="100" height="100" alt=""></div>`);
+};
+
+export default function pagina(c) {
   const capitol = (id) => `<section class="capitol ${id}" id="${id}" aria-labelledby="t-${id}">
     <div class="scena">
       <div class="plan"><img class="fundal" src="public/seq/${id}/plan.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async">
@@ -141,4 +155,4 @@ export default (c) => {
 </body>
 </html>
 `;
-};
+}

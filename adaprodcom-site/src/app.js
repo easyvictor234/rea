@@ -7,12 +7,60 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = (window.__ada = { frames: {}, loaded: {} });
 const asset = (path) => window.__asset?.(path) ?? path; // variantele împachetate își livrează singure cadrele
 
+const pagini = document.body.classList.contains('pagini');
+let lenis = null;
 if (!still) {
   // Derulare netedă la rotița mouse-ului; pe ecran tactil rămâne cea nativă.
-  const lenis = new Lenis({ lerp: 0.11, anchors: true });
+  lenis = new Lenis({ lerp: 0.11, anchors: !pagini });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
+}
+
+// Versiunea cu pagini: adresa (#cereale, #lapte...) alege ce secțiuni se văd.
+if (pagini) {
+  const sectiuni = [...document.querySelectorAll('[data-pag]')], next = document.querySelector('.urmeaza'), cortina = document.querySelector('.cortina');
+  const ids = [...new Set(sectiuni.map((s) => s.dataset.pag))], titlu = document.title;
+  const nume = Object.fromEntries([...document.querySelectorAll('.bar nav a')].map((a) => [a.hash.slice(1), a.textContent]));
+  const h1 = Object.assign(document.createElement('h1'), { className: 'ascuns', tabIndex: -1 });
+  document.querySelector('main').prepend(h1);
+  let current = null, busy = null;
+  const show = (pag, target) => {
+    if (pag !== current) {
+      current = state.pagina = pag;
+      for (const s of sectiuni) s.hidden = s.dataset.pag !== pag;
+      for (const a of document.querySelectorAll('nav a')) a.hash === `#${pag}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+      const dupa = ids[ids.indexOf(pag) + 1];
+      next.hidden = !dupa || pag === ids[0];
+      if (dupa) { next.hash = dupa; next.lastElementChild.textContent = nume[dupa]; }
+      h1.hidden = pag === ids[0];
+      h1.textContent = nume[pag];
+      document.title = pag === ids[0] ? titlu : `${nume[pag]} | Ada Prod Com`;
+      dispatchEvent(new Event('resize')); // pânzele ascunse își recalculează mărimea
+      lenis?.resize();
+    }
+    const top = target ? target.getBoundingClientRect().top + scrollY - 64 : 0;
+    lenis ? lenis.scrollTo(top, { immediate: true, force: true }) : scrollTo({ top, behavior: 'instant' });
+    ScrollTrigger.refresh();
+  };
+  const go = (first) => {
+    const el = document.getElementById(location.hash.slice(1)), sec = el?.closest('[data-pag]');
+    if (!sec && !first) return; // de exemplu „Sari la conținut”
+    const pag = sec?.dataset.pag ?? ids[0], target = sec && sec.id !== pag && el.id !== pag ? el : null;
+    if (first || still || pag === current) { show(pag, target); return; }
+    busy?.kill();
+    busy = gsap.timeline()
+      .set(cortina, { visibility: 'visible' })
+      .fromTo(cortina, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: 'power3.inOut' })
+      .add(() => { show(pag, target); h1.focus({ preventScroll: true }); })
+      .to(cortina, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.5, ease: 'power3.inOut' }, '+=0.12')
+      .set(cortina, { visibility: 'hidden' });
+  };
+  history.scrollRestoration = 'manual';
+  addEventListener('hashchange', () => go(false));
+  // Un click pe pagina deja deschisă duce înapoi sus.
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) go(false); });
+  go(true);
 }
 
 // Secvențele 3D: cadre randate dinainte, derulate după poziția paginii.

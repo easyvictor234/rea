@@ -29,7 +29,7 @@ for (const [name, viewport] of [['telefon', { width: 375, height: 740 }], ['tabl
 test('meniul de telefon se deschide și se închide din tastatură', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(url);
-  const link = page.getByRole('navigation').getByRole('link', { name: 'Culturi' });
+  const link = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Cereale' });
   await expect(link).toBeHidden();
   await page.getByRole('button', { name: 'Meniu' }).press('Enter');
   await expect(link).toBeVisible();
@@ -40,18 +40,20 @@ test('meniul de telefon se deschide și se închide din tastatură', async ({ pa
 test('formularul pregătește e-mailul de programare', async ({ page }) => {
   await page.goto(url);
   await page.getByLabel('Nume complet').fill('Ana Pop');
+  await page.getByLabel('Email').fill('ana@exemplu.ro');
   await page.getByLabel('Număr de telefon').fill('0700 000 000');
   await page.getByLabel('Tip vizită').selectOption('Vizită școlară');
   await page.getByRole('button', { name: 'Scrie e-mailul' }).click();
   const mail = decodeURIComponent(await page.evaluate(() => window.__ada.mailto));
   expect(mail).toContain('mailto:office@adaprodcom.ro');
+  expect(mail).toContain('ana@exemplu.ro');
   expect(mail).toContain('Vizită școlară');
 });
 
 test('fără JavaScript textul și produsele rămân vizibile', async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto(url);
-  await expect(page.getByText('Laptele merge integral la Hochland România')).toBeVisible();
+  await expect(page.getByText('livrat integral către Hochland România')).toBeVisible();
   await expect(page.locator('.lapte .poster')).toBeVisible();
 });
 
@@ -63,4 +65,14 @@ for (const width of [375, 1440]) test(`accesibilitate (axe), ${width}px, mișcar
   await expect.poll(() => page.evaluate(() => window.__ada.loaded.lapte)).toBe(1);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+});
+
+test('toate fotografiile se încarcă, iar galeria se derulează din buton', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  const stricate = await page.evaluate(() => Promise.all([...document.images].map(async (i) => { i.loading = 'eager'; try { await i.decode(); } catch { return i.src; } })));
+  expect(stricate.filter(Boolean)).toEqual([]);
+  const galerie = page.locator('.galerie').first();
+  await galerie.getByRole('button', { name: 'Fotografia următoare' }).click();
+  await expect.poll(() => galerie.locator('.banda').evaluate((b) => b.scrollLeft)).toBeGreaterThan(300);
 });

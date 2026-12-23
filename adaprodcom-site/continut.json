@@ -1,19 +1,74 @@
 {
-  "firma": { "nume": "Ada Prod Com", "cui": "2893980", "registru": "J12/4793/1992", "telefon": "0264 327 281", "telefonLink": "+40264327281", "email": "office@adaprodcom.ro", "adresa": "Viișoara nr. 1527, jud. Cluj", "program": "Luni–vineri, 8:00–17:00", "weekend": "Sâmbătă și duminică, cu programare" },
-  "meniu": [["#producem", "Ce producem"], ["#culturi", "Culturi"], ["#zi", "O zi la fermă"], ["#despre", "Despre noi"]],
-  "hero": { "titlu": "În inima Ardealului.", "text": "Fermă integrată de cereale și lapte, în Viișoara, din 1992.", "imagini": ["silozuri-apus", "recolta-praf", "camp-auriu"] },
-  "intro": { "titlu": "Cultivăm. Hrănim. Mulgem. Și o luăm de la capăt.", "text": "Lucrăm peste 2.000 de hectare și creștem aproximativ 300 de vaci de lapte. Câmpul hrănește vacile, iar gunoiul de grajd se întoarce în câmp, ca îngrășământ." },
-  "capitole": [
-    { "id": "cereale", "titlu": "Cereale", "text": "Grâu, orz, porumb, rapiță și floarea-soarelui, din câmpurile de lângă Viișoara. Recolta intră în silozurile fermei.", "cifra": "5.000+ t", "eticheta": "capacitate de depozitare", "foto": "boabe", "alt": "Găleată de lemn plină cu boabe de grâu" },
-    { "id": "nutret", "titlu": "Nutreț", "text": "Porumbul siloz și nutrețul din culturile proprii ajung în hrana vacilor.", "cifra": "150 ha", "eticheta": "porumb siloz", "foto": "furaj", "alt": "Balot rotund de fân" },
-    { "id": "lapte", "titlu": "Lapte", "text": "Vaci Holstein, mulse într-o sală 2×10 tip brăduț. Laptele merge integral la Hochland România, pentru brânzeturi.", "cifra": "8.000 l", "eticheta": "lapte pe cap de vacă, pe an", "foto": "vaci-spate", "alt": "Sticlă care se umple cu lapte" }
-  ],
-  "culturi": { "titlu": "Fiecare fâșie, la scara ei.", "text": "Mărimea fâșiei arată suprafața cultivată.", "lista": [["Rapiță", 370, "#f2c619"], ["Orz", 300, "#d9cf94"], ["Porumb boabe", 250, "#ee9f22"], ["Grâu", 210, "#dfb05c"], ["Porumb siloz", 150, "#8fae4b"], ["Floarea-soarelui", 145, "#ffdc4f"]] },
-  "turma": { "titlu": "Aproximativ 300 de vaci de lapte.", "text": "Grajduri ventilate, furaje din producția proprie și control veterinar regulat.", "foto": "turma", "alt": "Vacile fermei Ada Prod Com privesc spre cameră" },
-  "zi": { "titlu": "Ziua începe la 4:30.", "lista": [
-    { "ora": "4:30", "titlu": "Mulsul de dimineață", "foto": "muls", "alt": "Sala de muls cu locuri pe ambele părți" },
-    { "ora": "8:00", "titlu": "Hrănirea", "foto": "hranire", "alt": "Vaci care mănâncă la frontul de furajare" },
-    { "ora": "16:30", "titlu": "Mulsul de seară și răcirea laptelui", "foto": "vaca", "alt": "Portret de vacă din fermă" } ] },
-  "despre": { "titlu": "28 de oameni, pe câmp și în fermă.", "text": ["Ada Prodcom SRL a fost înființată în 1992, în comuna Viișoara. Astăzi, o echipă de 28 de oameni îngrijește zilnic culturile și animalele.", "Recolta nu vine peste noapte. Investim în utilaje, în sol și în depozitare, apoi avem răbdare."], "foto": "pasune", "alt": "Vaci pe pășune, lângă silozurile fermei" },
-  "vizita": { "titlu": "Vino să vezi ferma.", "text": "Vizitele sunt gratuite pentru grupuri mici, cu ghidaj în limba română. Avem parcare, iar ferma este accesibilă persoanelor cu dizabilități.", "tipuri": ["Vizită individuală", "Vizită de grup", "Vizită școlară", "Vizită de afaceri"], "foto": "combine", "alt": "Combine CLAAS la recoltat" }
+  "firma": { "nume": "Ada Prod Com", "cui": "2893980", "registru": "J12/4793/1992", "telefon": "0264 327 281", "telefonLink": "+40264327281", "email": "office@adaprodcom.ro", "emailuri": ["office@adaprodcom.ro", "ovidiu.onisor@adaprodcom.ro", "melinda.tosnadi@adaprodcom.ro"], "adresa": "Localitatea Viișoara nr. 1527, jud. Cluj, România" },
+  "meniu": [["#activitati", "Activități"], ["#cereale", "Cereale"], ["#nutret", "Nutreț"], ["#lapte", "Lapte"], ["#ferma", "Ferma"], ["#despre", "Despre noi"]],
+  "hero": {
+    "titlu": "Fermă integrată în inima Ardealului", "text": "Din 1992, în slujba agriculturii românești. Producem cereale și lapte de calitate pentru Hochland România.",
+    "foto": "silozuri-apus", "alt": "Silozurile fermei la apus, cu vaci pe malul apei",
+    "cifre": [["30+", "ani de experiență"], ["2.000 ha", "teren agricol"], ["300", "vaci de lapte"], ["1992", "anul înființării"]]
+  },
+  "activitati": {
+    "titlu": "Două activități, un singur ciclu", "text": "Combinăm experiența de peste trei decenii cu tehnologia modernă pentru a produce hrană de calitate și lapte pentru mii de consumatori.",
+    "carduri": [
+      { "titlu": "Cultura cerealelor", "link": "#cereale", "foto": "camp-verde", "alt": "Câmp verde de cereale la începutul verii", "text": "Cultivăm o gamă diversificată de cereale pe terenurile noastre fertile din inima Transilvaniei. Folosim tehnologii agricole moderne pentru randamente optime și practici sustenabile.", "puncte": ["Peste 2.000 de hectare de teren", "Grâu, porumb, orz, rapiță și floarea-soarelui", "Agricultură de precizie", "Rotirea culturilor pentru sol sănătos"] },
+      { "titlu": "Creșterea vacilor", "link": "#lapte", "foto": "vaca", "alt": "Portret de vacă din fermă", "text": "Grija pentru bunăstarea animalelor este prioritatea noastră. Vacile sunt îngrijite în grajduri moderne, cu acces la pășune și furaje de calitate din producția proprie.", "puncte": ["Aproximativ 300 de vaci de lapte, rasa Holstein", "Hrănire naturală și echilibrată", "Grajduri moderne cu confort termic", "Control veterinar constant"] }
+    ],
+    "ciclu": { "titlu": "Un ciclu sustenabil", "text": "Activitățile noastre sunt integrate într-un ciclu natural care maximizează eficiența și protejează mediul.", "pasi": [["Cultivăm", "Cultivăm cereale pe terenurile noastre agricole folosind tehnologii moderne de agricultură de precizie."], ["Hrănim", "Porumbul și nutrețul produse sunt folosite pentru hrănirea vacilor noastre de lapte."], ["Reciclăm", "Gunoiul de grajd este transformat în îngrășământ natural pentru culturi, închizând ciclul."]] }
+  },
+  "capitole": {
+    "cereale": { "titlu": "Cereale", "text": "Cultivăm diverse cereale pe cele 2.000 de hectare de teren agricol aflate în vecinătatea comunei Viișoara, jud. Cluj.", "alt": "Spice de grâu așezate pe o grămadă de boabe" },
+    "nutret": { "titlu": "Nutreț", "text": "Baza furajeră este proprie: porumb siloz și nutrețuri din culturile noastre, pentru hrana vacilor.", "alt": "Balot rotund de fân" },
+    "lapte": { "titlu": "Lapte", "text": "Cu aproximativ 300 de vaci de lapte, ferma noastră produce lapte de calitate premium, livrat integral către Hochland România.", "alt": "Sticlă care se umple cu lapte" }
+  },
+  "culturi": {
+    "titlu": "Terenuri agricole și culturi", "text": "Ferma noastră cultivă o varietate de cereale pe parcursul întregului an, asigurând o producție constantă și de calitate superioară.",
+    "lista": [["Rapiță", 370], ["Orz", 300], ["Porumb boabe", 250], ["Grâu", 210], ["Porumb siloz", 150], ["Floarea-soarelui", 145]],
+    "metodeTitlu": "Tehnici de cultivare avansate",
+    "metode": [["Agricultură de precizie", "Utilizăm tehnologie GPS și senzori pentru optimizarea consumului de apă și îngrășăminte."], ["Agricultură sustenabilă", "Implementăm rotația culturilor și metode biologice pentru protejarea solului."], ["Îngrășăminte organice", "Folosim compost și gunoi de grajd de la ferma proprie pentru fertilizare naturală."], ["Semințe certificate", "Utilizăm doar semințe de înaltă calitate, certificate și testate."], ["Monitorizare meteo", "Stații meteo conectate pentru decizii informate în timp real."]],
+    "galerieTitlu": "Pe câmp, de la arat la recoltat",
+    "galerie": [["arat", "Arat", "Pregătirea solului"], ["discuit", "Lucrări de sol", "Tractor cu utilaj, pe teren arat"], ["platforma", "Lucrări cu încărcătorul", "Utilaj pe teren agricol"], ["camp-grau", "Cultura de grâu", "Câmp de grâu după recoltat"], ["intretinere", "Întreținere", "Întreținerea culturilor de primăvară"], ["rapita", "Rapiță", "Câmp în floare"], ["combine", "Combine CLAAS", "La recoltat"], ["recoltare", "Recoltare", "Cea mai performantă combină"], ["combina-apus", "Combină la apus", "Recoltare"]]
+  },
+  "depozitare": {
+    "titlu": "Depozitare și silozuri", "text": "Investim constant în infrastructură modernă pentru a asigura condiții optime de depozitare a cerealelor.",
+    "cifre": [["5.000+", "tone capacitate"], ["24/7", "control temperatură"], ["100%", "ventilație automată"], ["Premium", "calitate garantată"]],
+    "galerieTitlu": "Silozurile fermei",
+    "galerie": [["silozuri", "Silozuri moderne", "Capacitate mare de stocare"], ["hala", "Hală de depozitare", "Manipulare profesională"], ["facilitate", "Facilitate completă", "Echipamente moderne"], ["incarcare", "Încărcare cereale", "Transport eficient"]]
+  },
+  "nutret": {
+    "titlu": "De pe câmpul nostru, direct în iesle", "text": "Furajarea este personalizată, cu nutrețuri din culturile proprii și un parc de utilaje dedicat.",
+    "foto": "hranire", "alt": "Vaci care mănâncă la frontul de furajare",
+    "lista": [["150 ha de porumb siloz", "Cultivat pe terenurile fermei."], ["Fabrică de nutrețuri combinate (FNC)", "Face parte din dotarea fermei."], ["Amestecător de furaje", "Pentru hrănirea întregului efectiv."], ["Platformă pentru porumb siloz", "Pentru depozitarea porumbului siloz."]]
+  },
+  "vaci": {
+    "titlu": "Vaci de lapte de calitate", "text": "Rasa Holstein este rasa principală, cunoscută pentru producția ridicată de lapte și calitatea excepțională a acestuia.",
+    "cifre": [["300+", "vaci de lapte"], ["8.000 l", "lapte pe cap de vacă, pe an"], ["2×10", "sală de muls tip brăduț"], ["Hochland", "partener principal"]],
+    "detalii": [["Rasă", "Holstein"], ["Reproducție", "Însămânțare artificială cu material genetic de calitate"], ["Direcție", "Retehnologizare, eficiență, calitate constantă"], ["Livrare", "Zilnic, integral către Hochland România, pentru brânzeturi"]],
+    "ingrijireTitlu": "Îngrijire și bunăstare", "ingrijireText": "Credem că vacile fericite produc lapte de calitate superioară. De aceea, oferim condiții optime de viață pentru întregul efectiv.",
+    "ingrijire": [["Grajduri moderne", "Spații aerisite, cu temperatură controlată și suprafețe confortabile."], ["Nutriție echilibrată", "Furajare personalizată cu nutrețuri din culturile proprii."], ["Monitorizarea sănătății", "Control veterinar regulat și urmărire digitală a sănătății."], ["Igienă riguroasă", "Curățare zilnică și muls mecanic automatizat."]],
+    "ziTitlu": "Ciclul zilnic",
+    "zi": [["4:30", "Mulsul de dimineață", "Producție proaspătă de lapte"], ["8:00", "Hrănire", "Nutreț proaspăt și furaje"], ["16:30", "Mulsul de seară", "Colectare și răcire lapte"]],
+    "galerieTitlu": "Cum îngrijim vacile",
+    "galerie": [["turma", "Turmă la pășune", "Vacile fermei privesc spre cameră"], ["muls", "Sală de muls", "Locuri pe ambele părți"], ["hranire", "Grajduri", "La frontul de furajare"], ["vitei", "Adăposturi viței", "Boxe acoperite"], ["holstein", "În adăpost", "Vacă pe așternut de paie"], ["blana", "Holstein", "Detaliu din turmă"]]
+  },
+  "ferma": {
+    "titlu": "Ferma noastră", "text": ["O fermă modernă situată în localitatea Viișoara, județul Cluj, care combină tradiția cu inovația pentru producția agricolă de calitate.", "Astăzi exploatăm peste 2.000 de hectare de teren agricol și găzduim aproximativ 300 de vaci de lapte."],
+    "foto": "pasune", "alt": "Vaci pe pășune, lângă silozurile fermei",
+    "facilitatiTitlu": "Tehnologie și infrastructură",
+    "facilitati": [["Utilaje moderne", "Tractoare și combine de ultimă generație pentru lucrări agricole eficiente și de precizie."], ["Silozuri de depozitare", "Capacitate de stocare pentru cereale, cu sisteme de aerare și monitorizare."], ["Grajduri moderne", "Spații amenajate pentru confortul vacilor, cu sistem de ventilație și temperatură controlată."], ["Management digital", "Software specializat pentru monitorizarea producției și gestionarea fermei."]]
+  },
+  "despre": {
+    "titlu": "Am început în 1992", "text": "Ada Prodcom SRL a fost înființată în 1992, în comuna Viișoara, județul Cluj. Dezvoltăm o activitate agro-zootehnică integrată: producție vegetală, furaje și fermă de vaci pentru lapte, cu procese controlate și o echipă dedicată.",
+    "valoriTitlu": "Ce ne pasă",
+    "valori": [["Pământul", "Sol bun înseamnă recoltă bună. Investim în teren și în lucrări de calitate pentru rezultate constante."], ["Animalele", "Fermă de 300 de vaci cu sală de muls modernă. Laptele merge la Hochland, pentru brânzeturi de calitate."], ["Oamenii", "O echipă de 28 de oameni care muncesc zilnic pe câmp și în fermă. Relații bune cu partenerii și furnizorii."], ["Răbdarea", "Recolta nu vine peste noapte. Aducem utilaje noi, investim în tehnologie și așteptăm rezultatele."]],
+    "istoricTitlu": "De la începuturi până azi",
+    "istoric": [["1992", "Fondarea companiei", "Am început cu o echipă restrânsă și o viziune clară: să oferim soluții inovatoare clienților noștri."], ["2020", "Digitalizare completă", "Am adoptat tehnologii de ultimă generație și am devenit lideri în industria noastră."], ["2020", "Parteneriat cu Hochland România", "Livrăm zilnic lapte de calitate pentru Hochland România, unul dintre cei mai mari producători de brânzeturi din țară."]],
+    "galerieTitlu": "O zi din fermă",
+    "galerie": [["tractor", "Pe câmp", "Utilaj de stropit"], ["furtuna", "Înainte de ploaie", "Lan auriu sub nori de furtună"], ["camp-auriu", "Seara", "Câmp la apus"], ["sala", "Sala de întâlniri", "Sală cu scaune și ecrane"]]
+  },
+  "vizita": {
+    "titlu": "Programează o vizită", "text": "Descoperă cum funcționează o fermă modernă în inima Transilvaniei. Completează formularul, iar echipa noastră te va contacta pentru a programa vizita.",
+    "tipuri": ["Vizită individuală", "Vizită de grup", "Vizită școlară", "Vizită de afaceri"],
+    "program": [["Luni–vineri", "8:00–17:00"], ["Sâmbătă–duminică", "cu programare prealabilă"]],
+    "utile": ["Vizitele sunt gratuite pentru grupuri mici", "Ghidaj inclus în limba română", "Parcare gratuită disponibilă", "Accesibil pentru persoane cu dizabilități"],
+    "drum": [["Cu mașina", "Din Cluj-Napoca, aproximativ 30 km."], ["Cu autobuzul", "Linii locale până în Viișoara, stația „Centru”."], ["Cu avionul", "Aeroportul Cluj-Napoca, apoi circa 40 de minute cu mașina."]]
+  }
 }

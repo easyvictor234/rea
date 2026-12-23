@@ -1,38 +1,21 @@
-"""PNG -> WebP cu transparență: python cadre.py <src> <public/seq> [nr. cadre]
-Cadrele lipsă se calculează din vecini, prin flux optic; cele randate se folosesc ca atare."""
-import sys, glob, os
+"""Frames g/<k>/*.png -> webp 'lat' (1280x720) and 'mobil' (640 square crop). Missing frames: flow in-between (preview only)."""
+from PIL import Image; import os,sys,glob
 import numpy as np, cv2
-from PIL import Image
-from concurrent.futures import ThreadPoolExecutor
-src, out = sys.argv[1:3]; N = int(sys.argv[3]) if len(sys.argv) > 3 else 60
-cv2.setNumThreads(1)
-def load(k, i):  # RGBA premultiplicat, 0..1
-    im = Image.open(f'{src}/{k}/{i:03d}.png')
-    if k == 'lapte':  # randat pe negru: alfa vine din luminozitate
-        c = np.asarray(im.convert('RGB')).astype('f4') / 255; c = np.clip((c - .02) / .98, 0, 1)
-        return np.dstack([c, np.clip(c.max(2) * 1.3, 0, 1)])
-    c = np.asarray(im.convert('RGBA')).astype('f4') / 255; c[..., :3] *= c[..., 3:]; return c
-def gray(p): return (np.clip(p[..., :3].mean(2) * .85 + p[..., 3] * .15, 0, 1) * 255).astype('u1')
-def flow(a, b):
-    d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(0); return d.calc(gray(a), gray(b), None)
-h = w = 840; gx, gy = np.meshgrid(np.arange(w, dtype='f4'), np.arange(h, dtype='f4'))
-def warp(im, f, s): return cv2.remap(im, gx - f[..., 0] * s, gy - f[..., 1] * s, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-def save(k, i, p):
-    p = np.clip(p, 0, 1); a = p[..., 3:]; c = np.where(a > 1e-3, p[..., :3] / np.maximum(a, 1e-3), 0)
-    im = Image.fromarray((np.dstack([np.clip(c, 0, 1), a]) * 255 + .5).astype('u1'), 'RGBA')
-    for s in (840, 480):
-        os.makedirs(f'{out}/{k}/{s}', exist_ok=True)
-        (im if s == h else im.resize((s, s), Image.LANCZOS)).save(f'{out}/{k}/{s}/{i:02d}.webp', quality=80, alpha_quality=85, method=4)
-def span(job):
-    k, i, j = job; a = load(k, i); save(k, i, a)
-    if j is None: return
-    if j - i > 1:
-        b = load(k, j); ab, ba = flow(a, b), flow(b, a)
-        for m in range(i + 1, j):
-            t = (m - i) / (j - i); save(k, m, warp(a, ab, t) * (1 - t) + warp(b, ba, 1 - t) * t)
-jobs = []
-for d in sorted(glob.glob(src + '/*/')):
-    k = os.path.basename(d[:-1]); have = sorted(int(os.path.basename(f)[:3]) for f in glob.glob(d + '*.png'))
-    if not have: continue
-    assert have[0] == 0 and have[-1] == N - 1, (k, have[0], have[-1]); jobs += [(k, i, j) for i, j in zip(have, have[1:] + [None])]
-with ThreadPoolExecutor(4) as e: list(e.map(span, jobs))
+S='/home/user/rea/adaprodcom-site/public/seq/'; FX={'cereale':.66,'nutret':.33,'lapte':.67}
+src=sys.argv[1]; lipsa=0
+for k,fx in FX.items():
+    have={int(os.path.basename(f)[:3]):f for f in glob.glob(f'{src}/{k}/*.png')}
+    if not have: print('fara cadre',k); continue
+    rd=lambda i: cv2.resize(cv2.imread(have[i]),(1280,720),interpolation=cv2.INTER_AREA)
+    for s in('lat','mobil'): os.makedirs(S+k+'/'+s,exist_ok=True)
+    for i in range(60):
+        if i in have: a=rd(i)
+        else:
+            lipsa+=1; lo=max([j for j in have if j<i],default=min(have)); hi=min([j for j in have if j>i],default=max(have)); A,B=rd(lo),rd(hi); t=0 if hi==lo else min(1,max(0,(i-lo)/(hi-lo)))
+            if hi-lo>4: a=A if t<.5 else B
+            else:
+                ga,gb=[cv2.cvtColor(x,cv2.COLOR_BGR2GRAY) for x in(A,B)]; d=cv2.DISOpticalFlow_create(2); F,G=d.calc(ga,gb,None),d.calc(gb,ga,None); y,x=np.mgrid[0:720,0:1280].astype('f4')
+                wa=cv2.remap(A,x-t*F[...,0],y-t*F[...,1],1,borderMode=cv2.BORDER_REPLICATE); wb=cv2.remap(B,x-(1-t)*G[...,0],y-(1-t)*G[...,1],1,borderMode=cv2.BORDER_REPLICATE); a=cv2.addWeighted(wa,1-t,wb,t,0)
+        im=Image.fromarray(a[...,::-1]); im.save(f'{S}{k}/lat/{i:02d}.webp',quality=80,method=4)
+        x0=int(min(560,max(0,fx*1280-360))); im.crop((x0,0,x0+720,720)).resize((640,640),Image.LANCZOS).save(f'{S}{k}/mobil/{i:02d}.webp',quality=78,method=4)
+print('interpolate',lipsa)

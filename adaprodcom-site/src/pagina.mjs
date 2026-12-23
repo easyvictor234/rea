@@ -1,15 +1,31 @@
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (name, alt, { lazy = true, sizes = '100vw' } = {}) =>
-  `<img src="public/img/${name}-1920.webp" srcset="public/img/${name}-900.webp 900w, public/img/${name}-1920.webp 1920w" sizes="${sizes}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">`;
+  `<img src="public/img/${name}-1600.webp" srcset="public/img/${name}-800.webp 800w, public/img/${name}-1600.webp 1600w" sizes="${sizes}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async">`;
+const cap = (titlu, text = '') => `<div class="cap"><h2>${esc(titlu)}</h2>${[].concat(text).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}</div>`;
+const cifre = (l) => `<dl class="cifre">${l.map(([n, t]) => `<div><dt>${esc(t)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl>`;
+const lista = (l, h = 'h4') => `<ul class="lista">${l.map(([t, d]) => `<li><${h} class="mic">${esc(t)}</${h}><p>${esc(d)}</p></li>`).join('')}</ul>`;
+const galerie = (titlu, l) => `<div class="galerie" role="group" aria-label="${esc(titlu)}">
+    <div class="galerie-cap"><h3>${esc(titlu)}</h3><div class="sageti"><button type="button" data-pas="-1" aria-label="Fotografia anterioară">&#8592;</button><button type="button" data-pas="1" aria-label="Fotografia următoare">&#8594;</button></div></div>
+    <ul class="banda" tabindex="0" aria-label="${esc(titlu)}, fotografii">${l.map(([f, t, d]) => `<li><figure>${img(f, `${t}: ${d}`, { sizes: '(max-width:860px) 82vw, 46vw' })}<figcaption><strong>${esc(t)}</strong> ${esc(d)}</figcaption></figure></li>`).join('')}</ul>
+  </div>`;
 
-export default (c) => `<!doctype html>
+export default (c) => {
+  const capitol = (id) => `<section class="capitol ${id}" id="${id}" aria-labelledby="t-${id}">
+    <div class="scena">
+      <canvas data-seq="${id}" role="img" aria-label="${esc(c.capitole[id].alt)}"></canvas>
+      <noscript><img class="poster" src="public/seq/${id}/lat/${String(c.cadre - 1).padStart(2, '0')}.webp" alt=""></noscript>
+      <div class="capitol-text"><h2 id="t-${id}">${esc(c.capitole[id].titlu)}</h2><p>${esc(c.capitole[id].text)}</p></div>
+    </div>
+  </section>`;
+  const total = Math.max(...c.culturi.lista.map(([, ha]) => ha));
+  return `<!doctype html>
 <html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(c.firma.nume)} | Cereale și lapte, Viișoara, Cluj</title>
 <meta name="description" content="${esc(c.hero.text)}">
-<meta name="theme-color" content="#10201a">
+<meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -21,72 +37,94 @@ export default (c) => `<!doctype html>
 </header>
 <main id="continut">
   <section class="hero" id="top">
-    <div class="film" aria-hidden="true">${c.hero.imagini.map((n, i) => img(n, '', { lazy: i > 0 })).join('')}</div>
-    <div class="hero-text"><h1>${esc(c.hero.titlu)}</h1><p>${esc(c.hero.text)}</p></div>
-    <button class="pauza" type="button" aria-pressed="false">Oprește filmul</button>
+    <div class="hero-text"><h1>${esc(c.hero.titlu)}</h1><p>${esc(c.hero.text)}</p>
+      <div class="actiuni"><a class="btn" href="#activitati">Descoperă ferma</a><a class="link" href="#vizita">Programează o vizită</a></div></div>
+    <div class="cadru">${img(c.hero.foto, c.hero.alt, { lazy: false })}</div>
+    ${cifre(c.hero.cifre)}
   </section>
 
-  <section class="intro"><h2>${esc(c.intro.titlu)}</h2><p>${esc(c.intro.text)}</p></section>
-
-  <div id="producem">${c.capitole.map((k) => `
-  <section class="chapter ${k.id}" id="${k.id}">
-    <div class="stage">
-      <div class="object" role="img" aria-label="${esc(k.alt)}">
-        <div class="slab">${img(k.foto, '', { sizes: '40vw' })}</div>
-        <canvas data-seq="${k.id}" width="840" height="840"></canvas>
-        <noscript><img class="poster" src="public/seq/${k.id}/840/${String(c.cadre - 1).padStart(2, '0')}.webp" alt=""></noscript>
-      </div>
-      <div class="copy"><h2>${esc(k.titlu)}</h2><p>${esc(k.text)}</p>
-        <p class="stat"><strong>${esc(k.cifra)}</strong> ${esc(k.eticheta)}</p></div>
-    </div>
-  </section>`).join('')}
-  </div>
-
-  <section class="culturi" id="culturi">
-    <h2>${esc(c.culturi.titlu)}</h2><p>${esc(c.culturi.text)}</p>
-    <ul>${c.culturi.lista.map(([n, ha, col]) => `<li style="--ha:${ha};--c:${col}"><span>${esc(n)}</span><strong>${ha} ha</strong></li>`).join('')}</ul>
+  <section class="bloc" id="activitati">
+    ${cap(c.activitati.titlu, c.activitati.text)}
+    <div class="doua">${c.activitati.carduri.map((k) => `<article><div class="foto">${img(k.foto, k.alt, { sizes: '(max-width:860px) 100vw, 50vw' })}</div><h3>${esc(k.titlu)}</h3><p>${esc(k.text)}</p><ul class="puncte">${k.puncte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><a class="link" href="${k.link}">Află mai multe</a></article>`).join('')}</div>
+  </section>
+  <section class="bloc verde">
+    ${cap(c.activitati.ciclu.titlu, c.activitati.ciclu.text)}
+    <ol class="pasi">${c.activitati.ciclu.pasi.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>
   </section>
 
-  <section class="full">
-    <div class="full-img">${img(c.turma.foto, c.turma.alt)}</div>
-    <div class="band"><h2>${esc(c.turma.titlu)}</h2><p>${esc(c.turma.text)}</p><a class="btn" href="#vizita">Programează o vizită</a></div>
+  ${capitol('cereale')}
+  <section class="bloc">
+    ${cap(c.culturi.titlu, c.culturi.text)}
+    <ul class="bare">${c.culturi.lista.map(([n, ha]) => `<li><span>${esc(n)}</span><i style="--p:${(ha / total * 100).toFixed(1)}%"></i><strong>${ha} ha</strong></li>`).join('')}</ul>
+    <h3 class="sub">${esc(c.culturi.metodeTitlu)}</h3>${lista(c.culturi.metode)}
+    ${galerie(c.culturi.galerieTitlu, c.culturi.galerie)}
+  </section>
+  <section class="bloc verde">
+    ${cap(c.depozitare.titlu, c.depozitare.text)}
+    ${cifre(c.depozitare.cifre)}
+    ${galerie(c.depozitare.galerieTitlu, c.depozitare.galerie)}
   </section>
 
-  <section class="zi" id="zi"><h2>${esc(c.zi.titlu)}</h2>
-    <ol>${c.zi.lista.map((z) => `<li>${img(z.foto, z.alt, { sizes: '(max-width:800px) 100vw, 45vw' })}<h3><time datetime="${z.ora.padStart(5, '0')}">${z.ora}</time> ${esc(z.titlu)}</h3></li>`).join('')}</ol>
+  ${capitol('nutret')}
+  <section class="bloc">
+    <div class="alaturi"><div>${cap(c.nutret.titlu, c.nutret.text)}${lista(c.nutret.lista, 'h3')}</div><div class="foto inalt">${img(c.nutret.foto, c.nutret.alt, { sizes: '(max-width:860px) 100vw, 50vw' })}</div></div>
   </section>
 
-  <section class="despre" id="despre">
-    <div class="despre-img">${img(c.despre.foto, c.despre.alt, { sizes: '(max-width:800px) 100vw, 50vw' })}</div>
-    <div><h2>${esc(c.despre.titlu)}</h2>${c.despre.text.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+  ${capitol('lapte')}
+  <section class="bloc">
+    ${cap(c.vaci.titlu, c.vaci.text)}
+    ${cifre(c.vaci.cifre)}
+    <dl class="tabel">${c.vaci.detalii.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+    ${galerie(c.vaci.galerieTitlu, c.vaci.galerie)}
+  </section>
+  <section class="bloc verde">
+    ${cap(c.vaci.ingrijireTitlu, c.vaci.ingrijireText)}${lista(c.vaci.ingrijire, 'h3')}
+    <h3 class="sub">${esc(c.vaci.ziTitlu)}</h3>
+    <ol class="zi">${c.vaci.zi.map(([o, t, d]) => `<li><time datetime="${o.padStart(5, '0')}">${o}</time><h4>${esc(t)}</h4><p>${esc(d)}</p></li>`).join('')}</ol>
   </section>
 
-  <section class="vizita" id="vizita">
-    <div class="panou">
-      <h2>${esc(c.vizita.titlu)}</h2><p>${esc(c.vizita.text)}</p>
+  <section class="bloc" id="ferma">
+    ${cap(c.ferma.titlu, c.ferma.text)}
+    <div class="foto lat">${img(c.ferma.foto, c.ferma.alt)}</div>
+    <h3 class="sub">${esc(c.ferma.facilitatiTitlu)}</h3>${lista(c.ferma.facilitati)}
+  </section>
+
+  <section class="bloc linie" id="despre">
+    ${cap(c.despre.titlu, c.despre.text)}
+    <h3 class="sub">${esc(c.despre.istoricTitlu)}</h3>
+    <ol class="istoric">${c.despre.istoric.map(([a, t, d]) => `<li><time datetime="${a}">${a}</time><div><h4>${esc(t)}</h4><p>${esc(d)}</p></div></li>`).join('')}</ol>
+    <h3 class="sub">${esc(c.despre.valoriTitlu)}</h3>${lista(c.despre.valori)}
+    ${galerie(c.despre.galerieTitlu, c.despre.galerie)}
+  </section>
+
+  <section class="bloc verde" id="vizita">
+    ${cap(c.vizita.titlu, c.vizita.text)}
+    <div class="alaturi">
       <form data-email="${esc(c.firma.email)}">
         <label>Nume complet<input id="camp-nume" name="nume" autocomplete="name" required></label>
+        <label>Email<input id="camp-email" name="email" type="email" autocomplete="email" required></label>
         <label>Număr de telefon<input id="camp-telefon" name="telefon" type="tel" autocomplete="tel" required></label>
-        <label>Tip vizită<select id="camp-tip" name="tip">${c.vizita.tipuri.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
-        <label>Mesaj<textarea id="camp-mesaj" name="mesaj" rows="3"></textarea></label>
-        <button class="btn" type="submit">Scrie e-mailul</button>
+        <label>Tip vizită<select id="camp-tip" name="tip" required><option value="">Selectează tipul vizitei</option>${c.vizita.tipuri.map((t) => `<option>${esc(t)}</option>`).join('')}</select></label>
+        <label class="tot">Mesaj<textarea id="camp-mesaj" name="mesaj" rows="4"></textarea></label>
+        <button class="btn alb" type="submit">Scrie e-mailul</button>
         <p class="nota" role="status">Se deschide aplicația ta de e-mail, cu mesajul gata completat.</p>
       </form>
+      <div class="info">
+        <h3>Contact</h3>
+        <address><a href="tel:${c.firma.telefonLink}">${esc(c.firma.telefon)}</a>${c.firma.emailuri.map((e) => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('')}<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent('Ada Prod Com Viișoara 1527 Cluj')}" target="_blank" rel="noopener">${esc(c.firma.adresa)}</a></address>
+        <h3>Program</h3><dl class="tabel">${c.vizita.program.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+        <h3>Bine de știut</h3><ul class="puncte">${c.vizita.utile.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+        <h3>Cum ajungi la fermă</h3><dl class="tabel">${c.vizita.drum.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+      </div>
     </div>
-    <div class="vizita-img">${img(c.vizita.foto, c.vizita.alt, { sizes: '(max-width:800px) 100vw, 50vw' })}</div>
   </section>
 </main>
 <footer>
-  <address>
-    <a href="tel:${c.firma.telefonLink}">${esc(c.firma.telefon)}</a>
-    <a href="mailto:${esc(c.firma.email)}">${esc(c.firma.email)}</a>
-    <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent('Ada Prod Com ' + c.firma.adresa)}" target="_blank" rel="noopener">${esc(c.firma.adresa)}</a>
-    <span>${esc(c.firma.program)}<br>${esc(c.firma.weekend)}</span>
-  </address>
-  <p class="wordmark" aria-hidden="true">${esc(c.firma.nume)}</p>
-  <p class="legal">© ${esc(c.firma.nume)}. CUI ${c.firma.cui}, ${c.firma.registru}</p>
+  <nav aria-label="Subsol">${c.meniu.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}<a href="#vizita">Contact</a></nav>
+  <p>© ${esc(c.firma.nume)}. CUI ${c.firma.cui}, ${c.firma.registru}. ${esc(c.firma.adresa)}</p>
 </footer>
 <script src="app.js" defer></script>
 </body>
 </html>
 `;
+};
